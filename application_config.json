@@ -1,0 +1,44 @@
+{
+  "synchronisation": {
+    "jours_historique": 30,
+    "jours_recherche_automatique": 2,
+    "jours_futurs": 7,
+    "jours_interface_par_defaut": 7,
+    "jours_interface_maximum": 90
+  },
+  "sources": {
+    "pmu": {
+      "nom": "PMU",
+      "url_programme": "https://online.turfinfo.api.pmu.fr/rest/client/61/programme",
+      "specialisation": "INTERNET",
+      "code_pays": "FRA",
+      "type_pari_quinte": "E_QUINTE_PLUS",
+      "delai_requete_secondes": 30,
+      "telechargements_paralleles": 4,
+      "user_agent": "Mozilla/5.0 (PrevisionQuinte; import local)"
+    },
+    "meteo": {
+      "url_geocodage": "https://geocoding-api.open-meteo.com/v1/search",
+      "url_nominatim": "https://nominatim.openstreetmap.org/search",
+      "url_previsions": "https://api.open-meteo.com/v1/forecast",
+      "url_previsions_archivees": "https://previous-runs-api.open-meteo.com/v1/forecast",
+      "nom_source": "ECMWF IFS 9 km via Open-Meteo",
+      "modele": "ecmwf_ifs",
+      "code_pays_alpha2": "FR",
+      "fuseau_horaire": "Europe/Paris",
+      "suffixe_prevision_archivee": "_previous_day1",
+      "variables_horaires": [
+        "temperature_2m",
+        "relative_humidity_2m",
+        "precipitation",
+        "wind_speed_10m"
+      ],
+      "heure_course_par_defaut": "15:00",
+      "delai_requete_secondes": 30,
+      "telechargements_paralleles": 4,
+      "user_agent": "PrevisionQuinte/1.0",
+      "libelle_prevision_historique": "Prévision J-1 archivée",
+      "libelle_prevision_active": "Prévision active"
+    }
+  }
+}

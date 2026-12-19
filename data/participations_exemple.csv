@@ -1,0 +1,251 @@
+﻿code_source;nom_cheval;sexe;annee_naissance;jockey;entraineur;numero;position_depart;age;poids;cote_avant_course;classement_final;temps_course;reduction_km;disqualifie;gain
+EX-20250105-R1C1;Horizon Bleu;M;2020;Alice Martin;Écurie Fontaine;1;1;5;;17.4;3;139.17;66.27;0;4015.64
+EX-20250105-R1C1;Diva des Prés;F;2020;David Bernard;Écurie Chevalier;2;2;5;;23.7;6;137.42;65.44;0;57.69
+EX-20250105-R1C1;Cobalt du Parc;H;2018;Claire Dubois;Écurie Fontaine;3;3;7;;22.1;4;141.64;67.45;0;2698.38
+EX-20250105-R1C1;Iris de Lune;F;2019;Benoît Leroy;Écurie Chevalier;4;4;6;;26.9;8;142.13;67.68;0;295.57
+EX-20250105-R1C1;Flamme d'Or;F;2018;François Roux;Écurie Lambert;5;5;7;;22.2;5;139.28;66.32;0;1509.95
+EX-20250105-R1C1;Galop Secret;H;2017;Gaëlle Moreau;Écurie Garnier;6;6;8;;28.0;9;142.0;67.62;0;136.02
+EX-20250105-R1C1;Joker du Vent;H;2018;Claire Dubois;Écurie Robin;7;7;7;;23.0;7;139.13;66.25;0;48.8
+EX-20250105-R1C1;Éclair Matinal;M;2019;Emma Petit;Écurie Robin;8;8;6;;15.4;;;;1;
+EX-20250105-R1C1;Astre Royal;M;2018;Alice Martin;Écurie Lambert;9;9;7;;19.0;1;141.21;67.24;0;6451.05
+EX-20250105-R1C1;Belle Victoire;F;2019;Benoît Leroy;Écurie Garnier;10;10;6;;16.9;2;137.43;65.44;0;5205.06
+EX-20250112-R1C1;Joker du Vent;H;2018;David Bernard;Écurie Robin;1;1;7;55.6;39.4;10;120.61;;0;269.35
+EX-20250112-R1C1;Diva des Prés;F;2020;Emma Petit;Écurie Chevalier;2;2;5;56.4;29.5;9;124.2;;0;65.8
+EX-20250112-R1C1;Horizon Bleu;M;2020;Benoît Leroy;Écurie Fontaine;3;3;5;54.0;15.8;2;118.76;;0;5152.86
+EX-20250112-R1C1;Mistral Gagnant;H;2019;Gaëlle Moreau;Écurie Fontaine;4;4;6;58.0;18.5;5;118.87;;0;1264.13
+EX-20250112-R1C1;Iris de Lune;F;2019;Claire Dubois;Écurie Chevalier;5;5;6;54.8;14.3;1;122.96;;0;6438.23
+EX-20250112-R1C1;Ksar Volant;M;2020;Emma Petit;Écurie Lambert;6;6;5;56.4;25.4;7;118.59;;0;126.65
+EX-20250112-R1C1;Éclair Matinal;M;2019;François Roux;Écurie Robin;7;7;6;57.2;28.8;8;124.19;;0;114.49
+EX-20250112-R1C1;Galop Secret;H;2017;Alice Martin;Écurie Garnier;8;8;8;58.8;17.0;4;124.04;;0;2658.73
+EX-20250112-R1C1;Légende d'Avril;F;2017;François Roux;Écurie Garnier;9;9;8;57.2;22.8;6;118.28;;0;258.23
+EX-20250112-R1C1;Flamme d'Or;F;2018;Gaëlle Moreau;Écurie Lambert;10;10;7;58.0;17.9;3;122.3;;0;3966.22
+EX-20250119-R1C1;Noble Espoir;M;2018;Benoît Leroy;Écurie Chevalier;1;1;7;;15.2;2;189.85;66.61;0;5038.52
+EX-20250119-R1C1;Mistral Gagnant;H;2019;Alice Martin;Écurie Fontaine;2;2;6;;19.9;6;188.59;66.17;0;164.94
+EX-20250119-R1C1;Belle Victoire;F;2019;David Bernard;Écurie Garnier;3;3;6;;18.6;4;189.54;66.51;0;2761.73
+EX-20250119-R1C1;Horizon Bleu;M;2020;Claire Dubois;Écurie Fontaine;4;4;5;;20.6;7;190.24;66.75;0;63.54
+EX-20250119-R1C1;Joker du Vent;H;2018;Emma Petit;Écurie Robin;5;5;7;;46.3;;;;1;
+EX-20250119-R1C1;Iris de Lune;F;2019;David Bernard;Écurie Chevalier;6;6;6;;22.6;;;;1;
+EX-20250119-R1C1;Galop Secret;H;2017;Benoît Leroy;Écurie Garnier;7;7;8;;19.5;3;188.21;66.04;0;3968.98
+EX-20250119-R1C1;Légende d'Avril;F;2017;Gaëlle Moreau;Écurie Garnier;8;8;8;;25.5;8;192.97;67.71;0;93.51
+EX-20250119-R1C1;Ksar Volant;M;2020;François Roux;Écurie Lambert;9;9;5;;21.5;5;189.63;66.54;0;1444.96
+EX-20250119-R1C1;Astre Royal;M;2018;Claire Dubois;Écurie Lambert;10;10;7;;18.0;1;187.73;65.87;0;6405.27
+EX-20250126-R1C1;Éclair Matinal;M;2019;Alice Martin;Écurie Robin;1;1;6;57.2;11.7;1;94.29;;0;6509.15
+EX-20250126-R1C1;Belle Victoire;F;2019;Emma Petit;Écurie Garnier;2;2;6;54.8;15.6;5;97.85;;0;1446.04
+EX-20250126-R1C1;Légende d'Avril;F;2017;Alice Martin;Écurie Garnier;3;3;8;57.2;18.4;6;98.34;;0;18.18
+EX-20250126-R1C1;Diva des Prés;F;2020;Gaëlle Moreau;Écurie Chevalier;4;4;5;56.4;19.9;7;94.63;;0;240.18
+EX-20250126-R1C1;Cobalt du Parc;H;2018;François Roux;Écurie Fontaine;5;5;7;55.6;31.3;9;97.19;;0;57.48
+EX-20250126-R1C1;Noble Espoir;M;2018;Claire Dubois;Écurie Chevalier;6;6;7;58.8;25.7;8;95.07;;0;42.05
+EX-20250126-R1C1;Joker du Vent;H;2018;François Roux;Écurie Robin;7;7;7;55.6;37.8;10;99.22;;0;138.79
+EX-20250126-R1C1;Astre Royal;M;2018;David Bernard;Écurie Lambert;8;8;7;54.0;16.8;2;98.82;;0;5022.62
+EX-20250126-R1C1;Ksar Volant;M;2020;Gaëlle Moreau;Écurie Lambert;9;9;5;56.4;17.0;4;94.56;;0;2756.79
+EX-20250126-R1C1;Mistral Gagnant;H;2019;Benoît Leroy;Écurie Fontaine;10;10;6;58.0;17.1;3;97.21;;0;3945.64
+EX-20250202-R1C1;Astre Royal;M;2018;Emma Petit;Écurie Lambert;1;1;7;;11.7;1;180.47;66.84;0;6420.9
+EX-20250202-R1C1;Éclair Matinal;M;2019;Benoît Leroy;Écurie Robin;2;2;6;;22.2;6;177.49;65.74;0;11.92
+EX-20250202-R1C1;Horizon Bleu;M;2020;Emma Petit;Écurie Fontaine;3;3;5;;22.2;7;180.39;66.81;0;197.21
+EX-20250202-R1C1;Cobalt du Parc;H;2018;Gaëlle Moreau;Écurie Fontaine;4;4;7;;17.6;2;178.56;66.13;0;5094.91
+EX-20250202-R1C1;Diva des Prés;F;2020;Alice Martin;Écurie Chevalier;5;5;5;;16.9;5;178.89;66.26;0;1450.92
+EX-20250202-R1C1;Flamme d'Or;F;2018;Claire Dubois;Écurie Lambert;6;6;7;;16.4;4;177.79;65.85;0;2579.68
+EX-20250202-R1C1;Galop Secret;H;2017;David Bernard;Écurie Garnier;7;7;8;;23.6;8;179.74;66.57;0;193.65
+EX-20250202-R1C1;Belle Victoire;F;2019;François Roux;Écurie Garnier;8;8;6;;16.2;3;182.61;67.63;0;4028.71
+EX-20250202-R1C1;Noble Espoir;M;2018;David Bernard;Écurie Chevalier;9;9;7;;21.2;10;180.73;66.94;0;2.79
+EX-20250202-R1C1;Mistral Gagnant;H;2019;Claire Dubois;Écurie Fontaine;10;10;6;;21.3;9;177.6;65.78;0;168.9
+EX-20250209-R1C1;Iris de Lune;F;2019;Gaëlle Moreau;Écurie Chevalier;1;1;6;54.8;18.9;3;145.39;;0;3829.2
+EX-20250209-R1C1;Galop Secret;H;2017;Emma Petit;Écurie Garnier;2;2;8;58.8;18.8;4;147.53;;0;2771.6
+EX-20250209-R1C1;Ksar Volant;M;2020;Benoît Leroy;Écurie Lambert;3;3;5;56.4;13.8;2;145.0;;0;5027.69
+EX-20250209-R1C1;Horizon Bleu;M;2020;François Roux;Écurie Fontaine;4;4;5;54.0;23.8;8;142.48;;0;83.0
+EX-20250209-R1C1;Belle Victoire;F;2019;Gaëlle Moreau;Écurie Garnier;5;5;6;54.8;23.4;6;146.28;;0;231.34
+EX-20250209-R1C1;Diva des Prés;F;2020;Benoît Leroy;Écurie Chevalier;6;6;5;56.4;14.6;1;146.9;;0;6328.59
+EX-20250209-R1C1;Cobalt du Parc;H;2018;Alice Martin;Écurie Fontaine;7;7;7;55.6;19.1;5;145.02;;0;1415.5
+EX-20250209-R1C1;Flamme d'Or;F;2018;David Bernard;Écurie Lambert;8;8;7;58.0;19.6;7;142.91;;0;2.9
+EX-20250209-R1C1;Éclair Matinal;M;2019;Claire Dubois;Écurie Robin;9;9;6;57.2;22.3;9;147.88;;0;264.93
+EX-20250209-R1C1;Joker du Vent;H;2018;Alice Martin;Écurie Robin;10;10;7;55.6;35.1;10;147.46;;0;163.68
+EX-20250216-R1C1;Ksar Volant;M;2020;Claire Dubois;Écurie Lambert;1;1;5;;18.3;4;138.37;65.89;0;2738.6
+EX-20250216-R1C1;Iris de Lune;F;2019;Alice Martin;Écurie Chevalier;2;2;6;;23.0;6;138.16;65.79;0;7.1
+EX-20250216-R1C1;Joker du Vent;H;2018;Benoît Leroy;Écurie Robin;3;3;7;;36.7;9;142.19;67.71;0;98.48
+EX-20250216-R1C1;Légende d'Avril;F;2017;David Bernard;Écurie Garnier;4;4;8;;22.6;5;138.67;66.03;0;1540.07
+EX-20250216-R1C1;Éclair Matinal;M;2019;David Bernard;Écurie Robin;5;5;6;;14.4;2;139.4;66.38;0;5192.44
+EX-20250216-R1C1;Flamme d'Or;F;2018;Emma Petit;Écurie Lambert;6;6;7;;30.9;7;140.22;66.77;0;294.34
+EX-20250216-R1C1;Horizon Bleu;M;2020;Gaëlle Moreau;Écurie Fontaine;7;7;5;;20.2;3;137.69;65.57;0;4031.77
+EX-20250216-R1C1;Galop Secret;H;2017;François Roux;Écurie Garnier;8;8;8;;52.1;10;138.07;65.75;0;291.12
+EX-20250216-R1C1;Mistral Gagnant;H;2019;Emma Petit;Écurie Fontaine;9;9;6;;14.4;1;138.59;66.0;0;6538.76
+EX-20250216-R1C1;Noble Espoir;M;2018;François Roux;Écurie Chevalier;10;10;7;;37.9;8;139.61;66.48;0;32.52
+EX-20250223-R1C1;Belle Victoire;F;2019;Benoît Leroy;Écurie Garnier;1;1;6;54.8;13.7;1;122.28;;0;6532.11
+EX-20250223-R1C1;Cobalt du Parc;H;2018;Claire Dubois;Écurie Fontaine;2;2;7;55.6;22.4;5;121.91;;0;1520.84
+EX-20250223-R1C1;Horizon Bleu;M;2020;Alice Martin;Écurie Fontaine;3;3;5;54.0;18.6;3;121.5;;0;3840.28
+EX-20250223-R1C1;Joker du Vent;H;2018;Claire Dubois;Écurie Robin;4;4;7;55.6;43.4;10;119.93;;0;0.12
+EX-20250223-R1C1;Astre Royal;M;2018;Alice Martin;Écurie Lambert;5;5;7;54.0;15.3;2;121.69;;0;5128.97
+EX-20250223-R1C1;Légende d'Avril;F;2017;Emma Petit;Écurie Garnier;6;6;8;57.2;27.9;8;121.0;;0;196.41
+EX-20250223-R1C1;Ksar Volant;M;2020;David Bernard;Écurie Lambert;7;7;5;56.4;22.4;6;119.49;;0;132.65
+EX-20250223-R1C1;Iris de Lune;F;2019;Benoît Leroy;Écurie Chevalier;8;8;6;54.8;23.5;7;123.62;;0;141.96
+EX-20250223-R1C1;Noble Espoir;M;2018;Gaëlle Moreau;Écurie Chevalier;9;9;7;58.8;26.3;9;119.23;;0;238.81
+EX-20250223-R1C1;Mistral Gagnant;H;2019;François Roux;Écurie Fontaine;10;10;6;58.0;19.6;4;121.3;;0;2525.44
+EX-20250302-R1C1;Noble Espoir;M;2018;Alice Martin;Écurie Chevalier;1;1;7;;19.4;5;191.32;67.13;0;1433.8
+EX-20250302-R1C1;Astre Royal;M;2018;Benoît Leroy;Écurie Lambert;2;2;7;;13.0;1;191.98;67.36;0;6401.43
+EX-20250302-R1C1;Ksar Volant;M;2020;Emma Petit;Écurie Lambert;3;3;5;;24.3;8;192.38;67.5;0;164.36
+EX-20250302-R1C1;Éclair Matinal;M;2019;François Roux;Écurie Robin;4;4;6;;20.3;7;189.85;66.61;0;223.1
+EX-20250302-R1C1;Mistral Gagnant;H;2019;Gaëlle Moreau;Écurie Fontaine;5;5;6;;17.6;2;188.48;66.13;0;5077.76
+EX-20250302-R1C1;Diva des Prés;F;2020;Emma Petit;Écurie Chevalier;6;6;5;;20.3;6;191.59;67.22;0;191.3
+EX-20250302-R1C1;Cobalt du Parc;H;2018;David Bernard;Écurie Fontaine;7;7;7;;15.2;4;190.76;66.93;0;2656.39
+EX-20250302-R1C1;Légende d'Avril;F;2017;François Roux;Écurie Garnier;8;8;8;;28.2;9;187.46;65.78;0;82.38
+EX-20250302-R1C1;Belle Victoire;F;2019;Claire Dubois;Écurie Garnier;9;9;6;;20.5;3;188.63;66.19;0;3835.72
+EX-20250302-R1C1;Flamme d'Or;F;2018;Gaëlle Moreau;Écurie Lambert;10;10;7;;32.5;10;190.24;66.75;0;95.91
+EX-20250309-R1C1;Horizon Bleu;M;2020;Claire Dubois;Écurie Fontaine;1;1;5;54.0;24.4;7;95.29;;0;66.16
+EX-20250309-R1C1;Flamme d'Or;F;2018;Alice Martin;Écurie Lambert;2;2;7;58.0;16.2;4;94.14;;0;2630.75
+EX-20250309-R1C1;Noble Espoir;M;2018;Benoît Leroy;Écurie Chevalier;3;3;7;58.8;39.2;10;98.04;;0;100.84
+EX-20250309-R1C1;Diva des Prés;F;2020;François Roux;Écurie Chevalier;4;4;5;56.4;20.2;5;94.96;;0;1371.3
+EX-20250309-R1C1;Astre Royal;M;2018;Claire Dubois;Écurie Lambert;5;5;7;54.0;13.2;1;94.74;;0;6390.22
+EX-20250309-R1C1;Éclair Matinal;M;2019;Gaëlle Moreau;Écurie Robin;6;6;6;57.2;21.8;6;94.13;;0;186.68
+EX-20250309-R1C1;Galop Secret;H;2017;Benoît Leroy;Écurie Garnier;7;7;8;58.8;33.7;9;97.36;;0;118.21
+EX-20250309-R1C1;Cobalt du Parc;H;2018;Emma Petit;Écurie Fontaine;8;8;7;55.6;19.2;2;97.83;;0;5008.13
+EX-20250309-R1C1;Iris de Lune;F;2019;David Bernard;Écurie Chevalier;9;9;6;54.8;30.4;8;96.74;;0;40.71
+EX-20250309-R1C1;Belle Victoire;F;2019;David Bernard;Écurie Garnier;10;10;6;54.8;17.8;3;96.24;;0;3765.09
+EX-20250316-R1C1;Galop Secret;H;2017;Claire Dubois;Écurie Garnier;1;1;8;;37.4;10;178.19;66.0;0;282.44
+EX-20250316-R1C1;Cobalt du Parc;H;2018;François Roux;Écurie Fontaine;2;2;7;;19.5;7;181.98;67.4;0;177.63
+EX-20250316-R1C1;Diva des Prés;F;2020;Gaëlle Moreau;Écurie Chevalier;3;3;5;;18.0;5;181.18;67.1;0;1322.85
+EX-20250316-R1C1;Ksar Volant;M;2020;Gaëlle Moreau;Écurie Lambert;4;4;5;;24.6;8;181.11;67.08;0;90.47
+EX-20250316-R1C1;Iris de Lune;F;2019;Emma Petit;Écurie Chevalier;5;5;6;;17.6;4;181.78;67.33;0;2741.66
+EX-20250316-R1C1;Légende d'Avril;F;2017;Alice Martin;Écurie Garnier;6;6;8;;17.4;2;177.25;65.65;0;5169.78
+EX-20250316-R1C1;Éclair Matinal;M;2019;Alice Martin;Écurie Robin;7;7;6;;23.9;6;180.97;67.03;0;159.82
+EX-20250316-R1C1;Horizon Bleu;M;2020;David Bernard;Écurie Fontaine;8;8;5;;19.3;3;180.89;67.0;0;3770.69
+EX-20250316-R1C1;Joker du Vent;H;2018;François Roux;Écurie Robin;9;9;7;;38.5;9;179.52;66.49;0;3.8
+EX-20250316-R1C1;Flamme d'Or;F;2018;Benoît Leroy;Écurie Lambert;10;10;7;;19.5;1;179.6;66.52;0;6397.06
+EX-20250323-R1C1;Flamme d'Or;F;2018;Claire Dubois;Écurie Lambert;1;1;7;58.0;33.4;9;145.55;;0;166.74
+EX-20250323-R1C1;Astre Royal;M;2018;Emma Petit;Écurie Lambert;2;2;7;54.0;13.7;1;143.9;;0;6307.32
+EX-20250323-R1C1;Légende d'Avril;F;2017;Benoît Leroy;Écurie Garnier;3;3;8;57.2;20.6;6;145.79;;0;121.93
+EX-20250323-R1C1;Noble Espoir;M;2018;David Bernard;Écurie Chevalier;4;4;7;58.8;16.2;2;145.31;;0;5072.1
+EX-20250323-R1C1;Joker du Vent;H;2018;Gaëlle Moreau;Écurie Robin;5;5;7;55.6;30.0;8;145.14;;0;213.55
+EX-20250323-R1C1;Galop Secret;H;2017;David Bernard;Écurie Garnier;6;6;8;58.8;37.1;10;144.22;;0;5.17
+EX-20250323-R1C1;Iris de Lune;F;2019;François Roux;Écurie Chevalier;7;7;6;54.8;26.9;7;143.91;;0;121.32
+EX-20250323-R1C1;Horizon Bleu;M;2020;Emma Petit;Écurie Fontaine;8;8;5;54.0;18.6;4;144.67;;0;2699.19
+EX-20250323-R1C1;Mistral Gagnant;H;2019;Claire Dubois;Écurie Fontaine;9;9;6;58.0;21.4;5;144.52;;0;1416.04
+EX-20250323-R1C1;Ksar Volant;M;2020;Alice Martin;Écurie Lambert;10;10;5;56.4;20.3;3;145.76;;0;4048.99
+EX-20250330-R1C1;Cobalt du Parc;H;2018;Alice Martin;Écurie Fontaine;1;1;7;;25.4;8;137.68;65.56;0;258.52
+EX-20250330-R1C1;Légende d'Avril;F;2017;Claire Dubois;Écurie Garnier;2;2;8;;15.6;4;139.95;66.64;0;2519.6
+EX-20250330-R1C1;Diva des Prés;F;2020;Benoît Leroy;Écurie Chevalier;3;3;5;;23.7;7;141.12;67.2;0;173.11
+EX-20250330-R1C1;Iris de Lune;F;2019;Gaëlle Moreau;Écurie Chevalier;4;4;6;;19.9;3;141.87;67.56;0;3795.52
+EX-20250330-R1C1;Joker du Vent;H;2018;Alice Martin;Écurie Robin;5;5;7;;27.1;10;137.51;65.48;0;284.74
+EX-20250330-R1C1;Astre Royal;M;2018;François Roux;Écurie Lambert;6;6;7;;12.6;1;140.35;66.83;0;6324.46
+EX-20250330-R1C1;Ksar Volant;M;2020;Benoît Leroy;Écurie Lambert;7;7;5;;21.3;5;140.58;66.94;0;1374.85
+EX-20250330-R1C1;Mistral Gagnant;H;2019;David Bernard;Écurie Fontaine;8;8;6;;21.9;6;141.65;67.45;0;185.53
+EX-20250330-R1C1;Belle Victoire;F;2019;Gaëlle Moreau;Écurie Garnier;9;9;6;;16.7;2;142.45;67.83;0;5114.11
+EX-20250330-R1C1;Noble Espoir;M;2018;Emma Petit;Écurie Chevalier;10;10;7;;25.6;9;140.53;66.92;0;89.21
+EX-20250406-R1C1;Astre Royal;M;2018;Gaëlle Moreau;Écurie Lambert;1;1;7;54.0;14.7;1;119.11;;0;6317.44
+EX-20250406-R1C1;Galop Secret;H;2017;François Roux;Écurie Garnier;2;2;8;58.8;25.1;9;119.07;;0;79.69
+EX-20250406-R1C1;Noble Espoir;M;2018;François Roux;Écurie Chevalier;3;3;7;58.8;23.9;7;122.97;;0;17.89
+EX-20250406-R1C1;Mistral Gagnant;H;2019;Emma Petit;Écurie Fontaine;4;4;6;58.0;17.2;3;123.16;;0;3928.51
+EX-20250406-R1C1;Éclair Matinal;M;2019;David Bernard;Écurie Robin;5;5;6;57.2;15.9;2;120.85;;0;5276.36
+EX-20250406-R1C1;Cobalt du Parc;H;2018;Benoît Leroy;Écurie Fontaine;6;6;7;55.6;22.2;5;120.04;;0;1390.61
+EX-20250406-R1C1;Flamme d'Or;F;2018;Emma Petit;Écurie Lambert;7;7;7;58.0;17.0;4;119.85;;0;2620.75
+EX-20250406-R1C1;Légende d'Avril;F;2017;David Bernard;Écurie Garnier;8;8;8;57.2;24.0;6;120.84;;0;161.99
+EX-20250406-R1C1;Belle Victoire;F;2019;Alice Martin;Écurie Garnier;9;9;6;54.8;22.0;8;123.55;;0;179.41
+EX-20250406-R1C1;Diva des Prés;F;2020;Claire Dubois;Écurie Chevalier;10;10;5;56.4;24.3;10;121.83;;0;220.36
+EX-20250413-R1C1;Horizon Bleu;M;2020;Alice Martin;Écurie Fontaine;1;1;5;;23.8;6;190.11;66.71;0;16.26
+EX-20250413-R1C1;Iris de Lune;F;2019;Benoît Leroy;Écurie Chevalier;2;2;6;;23.5;5;189.99;66.66;0;1436.79
+EX-20250413-R1C1;Cobalt du Parc;H;2018;Claire Dubois;Écurie Fontaine;3;3;7;;19.5;2;187.31;65.72;0;5132.61
+EX-20250413-R1C1;Joker du Vent;H;2018;Claire Dubois;Écurie Robin;4;4;7;;28.5;8;187.79;65.89;0;80.12
+EX-20250413-R1C1;Galop Secret;H;2017;Gaëlle Moreau;Écurie Garnier;5;5;8;;24.9;7;192.29;67.47;0;86.41
+EX-20250413-R1C1;Éclair Matinal;M;2019;Emma Petit;Écurie Robin;6;6;6;;17.2;1;187.17;65.67;0;6395.41
+EX-20250413-R1C1;Flamme d'Or;F;2018;François Roux;Écurie Lambert;7;7;7;;28.8;9;191.8;67.3;0;189.01
+EX-20250413-R1C1;Diva des Prés;F;2020;David Bernard;Écurie Chevalier;8;8;5;;17.3;3;188.86;66.27;0;3962.93
+EX-20250413-R1C1;Belle Victoire;F;2019;Benoît Leroy;Écurie Garnier;9;9;6;;19.7;;;;1;
+EX-20250413-R1C1;Astre Royal;M;2018;Alice Martin;Écurie Lambert;10;10;7;;23.3;4;189.45;66.47;0;2504.1
+EX-20250420-R1C1;Joker du Vent;H;2018;David Bernard;Écurie Robin;1;1;7;55.6;40.1;9;96.91;;0;299.67
+EX-20250420-R1C1;Horizon Bleu;M;2020;Benoît Leroy;Écurie Fontaine;2;2;5;54.0;22.8;3;97.2;;0;3794.58
+EX-20250420-R1C1;Flamme d'Or;F;2018;Gaëlle Moreau;Écurie Lambert;3;3;7;58.0;20.8;6;97.28;;0;103.54
+EX-20250420-R1C1;Mistral Gagnant;H;2019;Gaëlle Moreau;Écurie Fontaine;4;4;6;58.0;19.5;1;96.7;;0;6413.03
+EX-20250420-R1C1;Légende d'Avril;F;2017;François Roux;Écurie Garnier;5;5;8;57.2;45.9;10;95.1;;0;96.53
+EX-20250420-R1C1;Iris de Lune;F;2019;Claire Dubois;Écurie Chevalier;6;6;6;54.8;20.0;5;97.4;;0;1459.25
+EX-20250420-R1C1;Diva des Prés;F;2020;Emma Petit;Écurie Chevalier;7;7;5;56.4;22.6;4;98.62;;0;2570.07
+EX-20250420-R1C1;Ksar Volant;M;2020;Emma Petit;Écurie Lambert;8;8;5;56.4;26.2;7;98.44;;0;13.09
+EX-20250420-R1C1;Éclair Matinal;M;2019;François Roux;Écurie Robin;9;9;6;57.2;17.6;2;98.84;;0;5211.57
+EX-20250420-R1C1;Galop Secret;H;2017;Alice Martin;Écurie Garnier;10;10;8;58.8;28.6;8;97.95;;0;115.82
+EX-20250427-R1C1;Joker du Vent;H;2018;Emma Petit;Écurie Robin;1;1;7;;16.1;5;178.8;66.22;0;1299.91
+EX-20250427-R1C1;Mistral Gagnant;H;2019;Alice Martin;Écurie Fontaine;2;2;6;;18.2;2;178.95;66.28;0;5008.68
+EX-20250427-R1C1;Astre Royal;M;2018;Claire Dubois;Écurie Lambert;3;3;7;;11.7;1;179.15;66.35;0;6266.84
+EX-20250427-R1C1;Belle Victoire;F;2019;David Bernard;Écurie Garnier;4;4;6;;16.6;3;178.47;66.1;0;3879.21
+EX-20250427-R1C1;Légende d'Avril;F;2017;Gaëlle Moreau;Écurie Garnier;5;5;8;;27.2;10;181.09;67.07;0;123.62
+EX-20250427-R1C1;Ksar Volant;M;2020;François Roux;Écurie Lambert;6;6;5;;19.1;4;178.05;65.94;0;2554.02
+EX-20250427-R1C1;Horizon Bleu;M;2020;Claire Dubois;Écurie Fontaine;7;7;5;;26.8;9;179.3;66.41;0;182.85
+EX-20250427-R1C1;Galop Secret;H;2017;Benoît Leroy;Écurie Garnier;8;8;8;;25.3;8;179.99;66.66;0;204.94
+EX-20250427-R1C1;Noble Espoir;M;2018;Benoît Leroy;Écurie Chevalier;9;9;7;;26.0;7;178.39;66.07;0;174.95
+EX-20250427-R1C1;Iris de Lune;F;2019;David Bernard;Écurie Chevalier;10;10;6;;21.2;6;179.76;66.58;0;191.37
+EX-20250504-R1C1;Mistral Gagnant;H;2019;Benoît Leroy;Écurie Fontaine;1;1;6;58.0;20.3;4;146.93;;0;2773.19
+EX-20250504-R1C1;Légende d'Avril;F;2017;Alice Martin;Écurie Garnier;2;2;8;57.2;22.8;8;147.87;;0;249.85
+EX-20250504-R1C1;Belle Victoire;F;2019;Emma Petit;Écurie Garnier;3;3;6;54.8;24.2;7;143.84;;0;232.72
+EX-20250504-R1C1;Éclair Matinal;M;2019;Alice Martin;Écurie Robin;4;4;6;57.2;19.5;3;143.77;;0;3990.58
+EX-20250504-R1C1;Ksar Volant;M;2020;Gaëlle Moreau;Écurie Lambert;5;5;5;56.4;18.4;5;143.96;;0;1307.04
+EX-20250504-R1C1;Diva des Prés;F;2020;Gaëlle Moreau;Écurie Chevalier;6;6;5;56.4;18.4;6;147.06;;0;226.67
+EX-20250504-R1C1;Astre Royal;M;2018;David Bernard;Écurie Lambert;7;7;7;54.0;18.7;2;143.28;;0;5204.26
+EX-20250504-R1C1;Noble Espoir;M;2018;Claire Dubois;Écurie Chevalier;8;8;7;58.8;24.4;9;146.22;;0;29.15
+EX-20250504-R1C1;Cobalt du Parc;H;2018;François Roux;Écurie Fontaine;9;9;7;55.6;17.7;1;147.19;;0;6261.83
+EX-20250504-R1C1;Joker du Vent;H;2018;François Roux;Écurie Robin;10;10;7;55.6;33.0;10;144.64;;0;10.01
+EX-20250511-R1C1;Flamme d'Or;F;2018;Claire Dubois;Écurie Lambert;1;1;7;;18.9;4;141.05;67.17;0;2611.44
+EX-20250511-R1C1;Éclair Matinal;M;2019;Benoît Leroy;Écurie Robin;2;2;6;;26.3;9;140.72;67.01;0;141.44
+EX-20250511-R1C1;Mistral Gagnant;H;2019;Claire Dubois;Écurie Fontaine;3;3;6;;17.8;2;138.97;66.18;0;5282.95
+EX-20250511-R1C1;Galop Secret;H;2017;David Bernard;Écurie Garnier;4;4;8;;39.5;10;140.89;67.09;0;183.02
+EX-20250511-R1C1;Belle Victoire;F;2019;François Roux;Écurie Garnier;5;5;6;;23.0;6;139.79;66.57;0;190.62
+EX-20250511-R1C1;Diva des Prés;F;2020;Alice Martin;Écurie Chevalier;6;6;5;;21.2;5;140.9;67.1;0;1460.32
+EX-20250511-R1C1;Horizon Bleu;M;2020;Emma Petit;Écurie Fontaine;7;7;5;;27.1;8;137.27;65.37;0;35.0
+EX-20250511-R1C1;Cobalt du Parc;H;2018;Gaëlle Moreau;Écurie Fontaine;8;8;7;;16.9;3;142.98;68.09;0;3761.16
+EX-20250511-R1C1;Noble Espoir;M;2018;David Bernard;Écurie Chevalier;9;9;7;;23.2;7;138.41;65.91;0;34.84
+EX-20250511-R1C1;Astre Royal;M;2018;Emma Petit;Écurie Lambert;10;10;7;;13.6;1;139.33;66.35;0;6411.26
+EX-20250518-R1C1;Iris de Lune;F;2019;Gaëlle Moreau;Écurie Chevalier;1;1;6;54.8;21.4;3;124.04;;0;3941.85
+EX-20250518-R1C1;Belle Victoire;F;2019;Gaëlle Moreau;Écurie Garnier;2;2;6;54.8;22.7;8;120.21;;0;15.17
+EX-20250518-R1C1;Diva des Prés;F;2020;Benoît Leroy;Écurie Chevalier;3;3;5;56.4;21.9;5;122.93;;0;1546.65
+EX-20250518-R1C1;Éclair Matinal;M;2019;Claire Dubois;Écurie Robin;4;4;6;57.2;19.7;4;123.19;;0;2561.56
+EX-20250518-R1C1;Cobalt du Parc;H;2018;Alice Martin;Écurie Fontaine;5;5;7;55.6;28.8;10;121.73;;0;166.26
+EX-20250518-R1C1;Ksar Volant;M;2020;Benoît Leroy;Écurie Lambert;6;6;5;56.4;17.6;1;119.61;;0;6493.92
+EX-20250518-R1C1;Flamme d'Or;F;2018;David Bernard;Écurie Lambert;7;7;7;58.0;21.9;7;122.94;;0;232.31
+EX-20250518-R1C1;Horizon Bleu;M;2020;François Roux;Écurie Fontaine;8;8;5;54.0;25.4;6;119.88;;0;178.79
+EX-20250518-R1C1;Joker du Vent;H;2018;Alice Martin;Écurie Robin;9;9;7;55.6;16.2;2;124.14;;0;5295.21
+EX-20250518-R1C1;Galop Secret;H;2017;Emma Petit;Écurie Garnier;10;10;8;58.8;26.1;9;123.0;;0;162.06
+EX-20250525-R1C1;Iris de Lune;F;2019;Alice Martin;Écurie Chevalier;1;1;6;;19.5;4;190.58;66.87;0;2614.27
+EX-20250525-R1C1;Horizon Bleu;M;2020;Gaëlle Moreau;Écurie Fontaine;2;2;5;;16.1;2;190.03;66.68;0;5088.47
+EX-20250525-R1C1;Ksar Volant;M;2020;Claire Dubois;Écurie Lambert;3;3;5;;26.1;8;191.76;67.28;0;129.06
+EX-20250525-R1C1;Joker du Vent;H;2018;Benoît Leroy;Écurie Robin;4;4;7;;22.8;7;190.93;66.99;0;34.32
+EX-20250525-R1C1;Noble Espoir;M;2018;François Roux;Écurie Chevalier;5;5;7;;18.9;5;190.31;66.78;0;1513.31
+EX-20250525-R1C1;Légende d'Avril;F;2017;David Bernard;Écurie Garnier;6;6;8;;25.6;9;189.58;66.52;0;259.65
+EX-20250525-R1C1;Mistral Gagnant;H;2019;Emma Petit;Écurie Fontaine;7;7;6;;15.7;1;189.48;66.48;0;6516.43
+EX-20250525-R1C1;Galop Secret;H;2017;François Roux;Écurie Garnier;8;8;8;;34.2;10;189.39;66.45;0;248.23
+EX-20250525-R1C1;Éclair Matinal;M;2019;David Bernard;Écurie Robin;9;9;6;;18.2;6;188.88;66.27;0;218.88
+EX-20250525-R1C1;Flamme d'Or;F;2018;Emma Petit;Écurie Lambert;10;10;7;;19.4;3;188.53;66.15;0;3843.76
+EX-20250601-R1C1;Cobalt du Parc;H;2018;Claire Dubois;Écurie Fontaine;1;1;7;55.6;19.9;2;98.55;;0;5110.27
+EX-20250601-R1C1;Belle Victoire;F;2019;Benoît Leroy;Écurie Garnier;2;2;6;54.8;23.4;7;98.81;;0;172.23
+EX-20250601-R1C1;Légende d'Avril;F;2017;Emma Petit;Écurie Garnier;3;3;8;57.2;22.2;8;99.82;;0;253.55
+EX-20250601-R1C1;Ksar Volant;M;2020;David Bernard;Écurie Lambert;4;4;5;56.4;21.9;3;97.65;;0;3995.53
+EX-20250601-R1C1;Mistral Gagnant;H;2019;François Roux;Écurie Fontaine;5;5;6;58.0;23.3;4;94.13;;0;2692.81
+EX-20250601-R1C1;Noble Espoir;M;2018;Gaëlle Moreau;Écurie Chevalier;6;6;7;58.8;45.9;10;98.95;;0;278.73
+EX-20250601-R1C1;Horizon Bleu;M;2020;Alice Martin;Écurie Fontaine;7;7;5;54.0;22.4;5;95.05;;0;1330.23
+EX-20250601-R1C1;Iris de Lune;F;2019;Benoît Leroy;Écurie Chevalier;8;8;6;54.8;21.0;6;95.82;;0;210.81
+EX-20250601-R1C1;Astre Royal;M;2018;Alice Martin;Écurie Lambert;9;9;7;54.0;13.9;1;94.01;;0;6351.95
+EX-20250601-R1C1;Joker du Vent;H;2018;Claire Dubois;Écurie Robin;10;10;7;55.6;35.7;9;97.37;;0;260.96
+EX-20250608-R1C1;Éclair Matinal;M;2019;François Roux;Écurie Robin;1;1;6;;21.2;8;178.74;66.2;0;229.25
+EX-20250608-R1C1;Noble Espoir;M;2018;Alice Martin;Écurie Chevalier;2;2;7;;18.4;4;179.98;66.66;0;2536.0
+EX-20250608-R1C1;Diva des Prés;F;2020;Emma Petit;Écurie Chevalier;3;3;5;;28.6;10;177.78;65.84;0;129.2
+EX-20250608-R1C1;Astre Royal;M;2018;Benoît Leroy;Écurie Lambert;4;4;7;;16.2;2;178.38;66.07;0;5159.77
+EX-20250608-R1C1;Ksar Volant;M;2020;Emma Petit;Écurie Lambert;5;5;5;;26.6;9;181.01;67.04;0;167.62
+EX-20250608-R1C1;Flamme d'Or;F;2018;Gaëlle Moreau;Écurie Lambert;6;6;7;;18.5;6;179.38;66.44;0;106.25
+EX-20250608-R1C1;Belle Victoire;F;2019;Claire Dubois;Écurie Garnier;7;7;6;;20.9;5;179.62;66.53;0;1472.61
+EX-20250608-R1C1;Mistral Gagnant;H;2019;Gaëlle Moreau;Écurie Fontaine;8;8;6;;19.6;3;177.47;65.73;0;3887.93
+EX-20250608-R1C1;Légende d'Avril;F;2017;François Roux;Écurie Garnier;9;9;8;;19.1;7;179.58;66.51;0;93.92
+EX-20250608-R1C1;Cobalt du Parc;H;2018;David Bernard;Écurie Fontaine;10;10;7;;16.8;1;180.84;66.98;0;6371.33
+EX-20250615-R1C1;Galop Secret;H;2017;Benoît Leroy;Écurie Garnier;1;1;8;58.8;16.6;3;146.07;;0;3809.18
+EX-20250615-R1C1;Iris de Lune;F;2019;David Bernard;Écurie Chevalier;2;2;6;54.8;18.7;4;146.39;;0;2728.06
+EX-20250615-R1C1;Éclair Matinal;M;2019;Gaëlle Moreau;Écurie Robin;3;3;6;57.2;21.9;8;147.09;;0;53.14
+EX-20250615-R1C1;Cobalt du Parc;H;2018;Emma Petit;Écurie Fontaine;4;4;7;55.6;20.1;6;146.98;;0;148.24
+EX-20250615-R1C1;Horizon Bleu;M;2020;Claire Dubois;Écurie Fontaine;5;5;5;54.0;21.5;7;145.15;;0;227.96
+EX-20250615-R1C1;Belle Victoire;F;2019;David Bernard;Écurie Garnier;6;6;6;54.8;15.6;2;145.84;;0;5277.25
+EX-20250615-R1C1;Noble Espoir;M;2018;Benoît Leroy;Écurie Chevalier;7;7;7;58.8;41.7;10;146.2;;0;190.59
+EX-20250615-R1C1;Flamme d'Or;F;2018;Alice Martin;Écurie Lambert;8;8;7;58.0;22.1;5;146.22;;0;1509.27
+EX-20250615-R1C1;Astre Royal;M;2018;Claire Dubois;Écurie Lambert;9;9;7;54.0;12.9;1;142.86;;0;6295.29
+EX-20250615-R1C1;Diva des Prés;F;2020;François Roux;Écurie Chevalier;10;10;5;56.4;33.0;9;144.27;;0;132.66
+EX-20250622-R1C1;Iris de Lune;F;2019;Emma Petit;Écurie Chevalier;1;1;6;;12.8;;;;0;
+EX-20250622-R1C1;Joker du Vent;H;2018;François Roux;Écurie Robin;2;2;7;;28.4;;;;0;
+EX-20250622-R1C1;Diva des Prés;F;2020;Gaëlle Moreau;Écurie Chevalier;3;3;5;;18.9;;;;0;
+EX-20250622-R1C1;Flamme d'Or;F;2018;Benoît Leroy;Écurie Lambert;4;4;7;;26.0;;;;0;
+EX-20250622-R1C1;Éclair Matinal;M;2019;Alice Martin;Écurie Robin;5;5;6;;26.9;;;;0;
+EX-20250622-R1C1;Ksar Volant;M;2020;Gaëlle Moreau;Écurie Lambert;6;6;5;;24.9;;;;0;
+EX-20250622-R1C1;Légende d'Avril;F;2017;Alice Martin;Écurie Garnier;7;7;8;;18.4;;;;0;
+EX-20250622-R1C1;Horizon Bleu;M;2020;David Bernard;Écurie Fontaine;8;8;5;;27.8;;;;0;
+EX-20250622-R1C1;Cobalt du Parc;H;2018;François Roux;Écurie Fontaine;9;9;7;;19.2;;;;0;
+EX-20250622-R1C1;Galop Secret;H;2017;Claire Dubois;Écurie Garnier;10;10;8;;26.2;;;;0;

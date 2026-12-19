@@ -1,0 +1,26 @@
+﻿code_source;date_course;hippodrome;discipline;distance;type_depart;allocation;etat_piste;nombre_partants
+EX-20250105-R1C1;2025-01-05;Vincennes;Trot attelé;2100;Autostart;42000;Bon;10
+EX-20250112-R1C1;2025-01-12;Longchamp;Plat;2000;Stalles;50000;Souple;10
+EX-20250119-R1C1;2025-01-19;Chantilly;Trot attelé;2850;Autostart;58000;Standard;10
+EX-20250126-R1C1;2025-01-26;Deauville;Plat;1600;Stalles;66000;Bon;10
+EX-20250202-R1C1;2025-02-02;Auteuil;Trot attelé;2700;Autostart;74000;Souple;10
+EX-20250209-R1C1;2025-02-09;Vincennes;Plat;2400;Stalles;42000;Standard;10
+EX-20250216-R1C1;2025-02-16;Longchamp;Trot attelé;2100;Autostart;50000;Bon;10
+EX-20250223-R1C1;2025-02-23;Chantilly;Plat;2000;Stalles;58000;Souple;10
+EX-20250302-R1C1;2025-03-02;Deauville;Trot attelé;2850;Autostart;66000;Standard;10
+EX-20250309-R1C1;2025-03-09;Auteuil;Plat;1600;Stalles;74000;Bon;10
+EX-20250316-R1C1;2025-03-16;Vincennes;Trot attelé;2700;Autostart;42000;Souple;10
+EX-20250323-R1C1;2025-03-23;Longchamp;Plat;2400;Stalles;50000;Standard;10
+EX-20250330-R1C1;2025-03-30;Chantilly;Trot attelé;2100;Autostart;58000;Bon;10
+EX-20250406-R1C1;2025-04-06;Deauville;Plat;2000;Stalles;66000;Souple;10
+EX-20250413-R1C1;2025-04-13;Auteuil;Trot attelé;2850;Autostart;74000;Standard;10
+EX-20250420-R1C1;2025-04-20;Vincennes;Plat;1600;Stalles;42000;Bon;10
+EX-20250427-R1C1;2025-04-27;Longchamp;Trot attelé;2700;Autostart;50000;Souple;10
+EX-20250504-R1C1;2025-05-04;Chantilly;Plat;2400;Stalles;58000;Standard;10
+EX-20250511-R1C1;2025-05-11;Deauville;Trot attelé;2100;Autostart;66000;Bon;10
+EX-20250518-R1C1;2025-05-18;Auteuil;Plat;2000;Stalles;74000;Souple;10
+EX-20250525-R1C1;2025-05-25;Vincennes;Trot attelé;2850;Autostart;42000;Standard;10
+EX-20250601-R1C1;2025-06-01;Longchamp;Plat;1600;Stalles;50000;Bon;10
+EX-20250608-R1C1;2025-06-08;Chantilly;Trot attelé;2700;Autostart;58000;Souple;10
+EX-20250615-R1C1;2025-06-15;Deauville;Plat;2400;Stalles;66000;Standard;10
+EX-20250622-R1C1;2025-06-22;Auteuil;Trot attelé;2100;Autostart;74000;Bon;10
