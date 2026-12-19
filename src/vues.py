@@ -26,6 +26,7 @@ from src.import_pmu import importer_quintes, telecharger_quintes
 from src.meteo_ecmwf import synchroniser_meteo
 from src.scoring import LIBELLES_COMPOSANTES
 from src.ui import afficher_cartes_selection, titre_section
+from src.vue_paris import afficher_resume_paris
 
 
 OR = "#d7b568"
@@ -457,6 +458,21 @@ def afficher_modele() -> None:
                         )
                     },
                 )
+
+        titre_section(
+            "Paris",
+            "Tiercé, Quarté+ et Quinté+",
+            (
+                "Ordre, désordre et bonus qu’aurait obtenus chaque méthode sur "
+                "les courses du backtest."
+            ),
+        )
+        afficher_resume_paris(
+            {
+                libelle: resultat.get("paris") or {}
+                for libelle, resultat in comparaisons
+            }
+        )
 
         coefficients = metriques.get("coefficients_optimises") or {}
         if coefficients:

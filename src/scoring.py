@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from config import MODEL_CONFIG, RANDOM_STATE
+from src.paris import evaluer_paris, resumer_paris
 
 
 COMPOSANTES_SCORE = (
@@ -262,6 +263,14 @@ def evaluer_backtest(
             kind="stable",
         )
         detail = {"course_id": int(course_id)}
+        arrivee = course.loc[
+            course["classement_final"].notna()
+            & course["disqualifie"].fillna(0).eq(0)
+        ].sort_values("classement_final", kind="stable")["numero"]
+        detail["paris"] = evaluer_paris(
+            ordonnee["numero"].astype(int).tolist(),
+            arrivee.astype(int).tolist(),
+        )
         for horizon in horizons:
             selection = set(
                 ordonnee.head(int(horizon))["cheval_id"].astype(int)
@@ -289,6 +298,7 @@ def evaluer_backtest(
         "nombre_courses": len(details),
         "coefficients": poids,
         "horizons": resume_horizons,
+        "paris": resumer_paris(detail["paris"] for detail in details),
         "courses": details,
     }
 

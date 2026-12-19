@@ -11,6 +11,7 @@ import pandas as pd
 
 from config import DB_PATH, MODEL_CONFIG
 from database import connexion
+from src.paris import evaluer_paris, resumer_paris
 
 
 def lister_courses_archivees(
@@ -162,6 +163,28 @@ def charger_archive(
         ]["numero"].astype(int).tolist(),
         "arrivee": arrivee["numero"].astype(int).tolist(),
         "chevaux_trouves": int(selection_quinte["arrivee_top5"].sum()),
+        "paris": evaluer_paris(
+            classement["numero"].astype(int).tolist(),
+            arrivee["numero"].astype(int).tolist(),
+        ),
         "course_terminee": not arrivee.empty,
     }
     return classement, resume
+
+
+def bilan_paris_archives(
+    db_path: Path | str = DB_PATH,
+    inclure_reconstituees: bool = True,
+) -> dict[str, Any]:
+    """Résume les paris gagnés par les pronostics archivés des courses terminées."""
+    archives = lister_courses_archivees(db_path)
+    if archives.empty:
+        return resumer_paris([])
+    terminees = archives.loc[archives["course_terminee"].eq(1)]
+    if not inclure_reconstituees:
+        terminees = terminees.loc[terminees["est_reconstituee"].eq(0)]
+    resultats = []
+    for code_course in terminees["code_source"]:
+        _, resume = charger_archive(str(code_course), db_path)
+        resultats.append(resume["paris"])
+    return resumer_paris(resultats)

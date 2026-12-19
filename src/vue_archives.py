@@ -9,12 +9,14 @@ import streamlit as st
 
 from config import DB_PATH, MODEL_PATH
 from src.archives import (
+    bilan_paris_archives,
     charger_archive,
     lister_courses_archivees,
     lister_courses_sans_archive,
 )
 from src.prediction import predire_course
 from src.ui import titre_section
+from src.vue_paris import afficher_paris_course, afficher_resume_paris
 
 
 @st.cache_data(show_spinner=False, max_entries=8)
@@ -30,6 +32,17 @@ def _detail_archive(
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     del version_base
     return charger_archive(code_course)
+
+
+@st.cache_data(show_spinner=False, max_entries=8)
+def _bilan_paris(version_base: int) -> dict[str, dict[str, Any]]:
+    del version_base
+    return {
+        "Toutes les archives": bilan_paris_archives(),
+        "Enregistrées avant la course": bilan_paris_archives(
+            inclure_reconstituees=False
+        ),
+    }
 
 
 @st.cache_data(show_spinner=False, max_entries=8)
@@ -94,6 +107,7 @@ def _afficher_detail(
         else "En attente"
     )
     metriques.metric("Trouvés dans le Top 5", score, border=True)
+    afficher_paris_course(resume.get("paris"))
 
     graphique, tableau = st.columns([1, 1.6], gap="large")
     with graphique:
@@ -220,6 +234,17 @@ def afficher_archives(version_base: int, version_modele: int) -> None:
         )
         classement, resume = _detail_archive(code_course, version_base)
         _afficher_detail(classement, resume)
+
+        st.divider()
+        titre_section(
+            "Bilan",
+            "Paris gagnés par les archives",
+            (
+                "Tiercé = 3 premiers du pronostic, Quarté+ = 4 premiers, "
+                "Quinté+ = 5 premiers, comparés à l’arrivée officielle."
+            ),
+        )
+        afficher_resume_paris(_bilan_paris(version_base))
 
     st.divider()
     with st.expander("Archives manquantes et reconstitution"):
