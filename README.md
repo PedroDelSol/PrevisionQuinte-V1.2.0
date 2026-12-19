@@ -316,6 +316,21 @@ comme un scénario de course détaillé ou des temps intermédiaires complets, n
 sont pas inventés. Ils restent absents jusqu'à ce qu'une source dynamique et
 horodatée soit ajoutée.
 
+### Modèle sans cote et validation glissante
+
+Quand moins de la moitié des partants ont une cote (pronostic de la veille
+ou du matin, réglage `couverture_cote_minimale`), le pronostic utilise un
+second jeu de modèles entraîné sans les variables de cote. La vue
+**Vue d'ensemble** le signale.
+
+Les probabilités affichées sont remises à l'échelle de la course : la somme
+des probabilités de victoire vaut 100 % et celle des Top 5 vaut 5. La vue
+**Calculs détaillés** décompose la probabilité brute de CatBoost avec SHAP.
+
+La vue **Modèle** affiche une validation glissante : le ranker est réentraîné
+et testé sur plusieurs périodes successives, et comparé au classement par la
+cote seule sur les mêmes courses.
+
 ## 8. Limites et prochaines améliorations
 
 L'historique d'entraînement est configuré sur 365 jours, mais la profondeur

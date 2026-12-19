@@ -44,3 +44,16 @@ def test_resumer_paris() -> None:
     assert resume["paris"]["quinte"]["gagnes"] == 1
     assert resume["paris"]["quinte"]["resultats"]["Ordre"]["taux"] == 0.5
     assert resume["paris"]["tierce"]["taux_gain"] == 0.5
+
+
+def test_normaliser_probabilites() -> None:
+    import numpy as np
+
+    from src.prediction import normaliser_probabilites
+
+    victoire = normaliser_probabilites([0.5, 0.3, 0.3, 0.1], total=1)
+    assert abs(victoire.sum() - 1) < 1e-9
+    assert np.all(np.diff(victoire) <= 1e-12)  # l'ordre est conservé
+    top5 = normaliser_probabilites([0.95, 0.9, 0.6, 0.5, 0.4, 0.3, 0.2], total=5)
+    assert abs(top5.sum() - 5) < 1e-6
+    assert top5.max() <= 1.0

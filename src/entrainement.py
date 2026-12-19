@@ -290,6 +290,136 @@ def _ajuster_ranker(
     )
 
 
+# Variables qui dépendent de la cote du jour. Beaucoup de partants n'ont pas
+# encore de cote quand le pronostic est calculé (la veille ou le matin) : un
+# second jeu de modèles, entraîné sans elles, prend alors le relais.
+COLONNES_MARCHE = ("cote_avant_course", "probabilite_marche", "rang_cote_relatif")
+
+
+def _entrainer_sans_cote(
+    apprentissage: Any,
+    optimisation: Any,
+    test: Any,
+    colonnes: list[str],
+) -> tuple[dict[str, Any], np.ndarray]:
+    """Entraîne ranker et classifieurs sans les variables de cote."""
+    colonnes_sans_cote = [c for c in colonnes if c not in COLONNES_MARCHE]
+    categorielles = [c for c in CATEGORICAL_COLUMNS if c in colonnes_sans_cote]
+    numeriques = [c for c in NUMERIC_COLUMNS if c in colonnes_sans_cote]
+    x_train = apprentissage[colonnes_sans_cote]
+    x_optimisation = optimisation[colonnes_sans_cote]
+    x_test = test[colonnes_sans_cote]
+    modeles: dict[str, Any] = {"feature_columns": colonnes_sans_cote}
+    for cible, nom in (("cible_top5", "modele_top5"), ("cible_victoire", "modele_victoire")):
+        modele, _, _ = _ajuster_et_evaluer_classifieur(
+            x_train,
+            apprentissage[cible].astype(int),
+            x_optimisation,
+            optimisation[cible].astype(int),
+            x_test,
+            test[cible].astype(int),
+            categorielles,
+            numeriques,
+        )
+        modeles[nom] = modele
+    modele_classement, _, _, scores_test = _ajuster_ranker(
+        x_train,
+        apprentissage["performance_normalisee"].fillna(0).astype(float),
+        apprentissage["course_id"].astype(str),
+        x_optimisation,
+        optimisation["performance_normalisee"].fillna(0).astype(float),
+        optimisation["course_id"].astype(str),
+        x_test,
+        categorielles,
+        numeriques,
+    )
+    modeles["modele_classement"] = modele_classement
+    return modeles, scores_test
+
+
+def validation_glissante(
+    donnees: Any,
+    colonnes: list[str],
+    nombre_plis: int = 4,
+) -> dict[str, Any]:
+    """Backtest sur plusieurs périodes successives (validation « walk-forward »).
+
+    Les dates terminées sont découpées en ``nombre_plis + 1`` blocs. Pour
+    chaque pli k, le ranker apprend sur tous les blocs avant k (le dernier
+    servant à l'arrêt anticipé) et il est testé sur le bloc k. On compare
+    au classement par la cote seule sur exactement les mêmes courses. C'est
+    beaucoup plus fiable qu'un seul test sur une vingtaine de courses.
+    """
+    dates = sorted(donnees["date_course"].dt.date.unique())
+    blocs = np.array_split(np.asarray(dates, dtype=object), nombre_plis + 2)
+    categorielles = [c for c in CATEGORICAL_COLUMNS if c in colonnes]
+    numeriques = [c for c in NUMERIC_COLUMNS if c in colonnes]
+    coefficients_ranker = {nom: 0.0 for nom in COMPOSANTES_SCORE}
+    coefficients_ranker["catboost"] = 1.0
+    coefficients_marche = {nom: 0.0 for nom in COMPOSANTES_SCORE}
+    coefficients_marche["marche"] = 1.0
+    resultats: dict[str, list[dict[str, Any]]] = {
+        "Modèle": [],
+        "Marché seul": [],
+    }
+    plis = []
+    for indice in range(2, len(blocs)):
+        if not len(blocs[indice]) or not len(blocs[indice - 1]):
+            continue
+        debut_validation = blocs[indice - 1][0]
+        debut_test = blocs[indice][0]
+        fin_test = blocs[indice][-1]
+        jour = donnees["date_course"].dt.date
+        apprentissage = donnees.loc[jour < debut_validation]
+        validation = donnees.loc[(jour >= debut_validation) & (jour < debut_test)]
+        test = donnees.loc[(jour >= debut_test) & (jour <= fin_test)]
+        if apprentissage.empty or validation.empty or test.empty:
+            continue
+        _, _, _, scores_test = _ajuster_ranker(
+            apprentissage[colonnes],
+            apprentissage["performance_normalisee"].fillna(0).astype(float),
+            apprentissage["course_id"].astype(str),
+            validation[colonnes],
+            validation["performance_normalisee"].fillna(0).astype(float),
+            validation["course_id"].astype(str),
+            test[colonnes],
+            categorielles,
+            numeriques,
+        )
+        modele = evaluer_backtest(test, scores_test, coefficients_ranker)
+        marche = evaluer_backtest(test, scores_test, coefficients_marche)
+        resultats["Modèle"].append(modele)
+        resultats["Marché seul"].append(marche)
+        plis.append(
+            {
+                "debut_test": str(debut_test),
+                "fin_test": str(fin_test),
+                "nombre_courses": modele["nombre_courses"],
+                "modele_top5": modele["horizons"]["5"]["moyenne"],
+                "marche_top5": marche["horizons"]["5"]["moyenne"],
+            }
+        )
+    synthese = {}
+    for methode, liste in resultats.items():
+        courses = sum(r["nombre_courses"] for r in liste)
+        synthese[methode] = {
+            "nombre_courses": courses,
+            "horizons": {
+                horizon: (
+                    sum(
+                        r["horizons"][horizon]["moyenne"] * r["nombre_courses"]
+                        for r in liste
+                    )
+                    / courses
+                    if courses
+                    else 0.0
+                )
+                for horizon in ("5", "7", "8")
+            },
+        }
+    return {"plis": plis, "synthese": synthese}
+
+
 def entrainer_modele(
     db_path: Path | str = DB_PATH,
     model_path: Path | str = MODEL_PATH,
@@ -442,6 +572,23 @@ def entrainer_modele(
         coefficients_marche,
     )
 
+    modeles_sans_cote, scores_ranker_test_sans_cote = _entrainer_sans_cote(
+        apprentissage,
+        optimisation,
+        test,
+        colonnes,
+    )
+    backtest_sans_cote = evaluer_backtest(
+        test,
+        scores_ranker_test_sans_cote,
+        coefficients_ranker,
+    )
+    validation = (
+        validation_glissante(donnees, colonnes)
+        if MODEL_CONFIG["entrainement"].get("validation_glissante", True)
+        else {"plis": [], "synthese": {}}
+    )
+
     horodatage = datetime.now(timezone.utc).isoformat()
     moteur = f"{moteur_classement} + {moteur_top5}"
     metriques = {
@@ -473,6 +620,8 @@ def entrainer_modele(
         "backtest_ranker_seul": backtest_ranker_seul,
         "backtest_coefficients_defaut": backtest_coefficients_defaut,
         "backtest_marche_seul": backtest_marche_seul,
+        "backtest_sans_cote": backtest_sans_cote,
+        "validation_glissante": validation,
         "avertissement": (
             "Validation strictement chronologique sur un historique encore limité : "
             "ces scores ne garantissent aucune performance future ni aucun gain."
@@ -523,6 +672,7 @@ def entrainer_modele(
         "categorical_columns": colonnes_categorielles,
         "coefficients_optimises": coefficients_optimises,
         "backtest_test": backtest_test,
+        "sans_cote": modeles_sans_cote,
         "configuration": MODEL_CONFIG,
         "date_entrainement_utc": horodatage,
     }
