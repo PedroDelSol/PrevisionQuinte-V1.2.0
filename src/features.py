@@ -84,8 +84,6 @@ NUMERIC_COLUMNS = [
     "position_depart_relative",
     "probabilite_marche",
     "rang_cote_relatif",
-    "cote_reference",
-    "evolution_cote",
     "niveau_moyen_adversaires",
     "ecart_niveau_adversaires",
     "rang_forme_course",
@@ -434,6 +432,18 @@ def construire_features(
     ).reset_index(drop=True)
     terminee = donnees["course_terminee"].eq(1)
     disqualifiee = donnees["disqualifie"].eq(1)
+
+    # Cote du marché connue AVANT le départ. Pour une course terminée, la
+    # « cote directe » PMU est la cote finale, publiée après la fermeture des
+    # paris : l'utiliser à l'entraînement donnait au modèle une information
+    # qu'il n'a jamais au moment du pronostic. On prend donc la cote de
+    # référence (instantané PMU environ 30 minutes avant le départ). Pour une
+    # course à venir, on prend la dernière cote disponible.
+    donnees["cote_finale"] = donnees["cote_avant_course"].where(terminee)
+    donnees["cote_avant_course"] = donnees["cote_reference"].where(
+        terminee,
+        donnees["cote_avant_course"].fillna(donnees["cote_reference"]),
+    )
 
     taille_lot_secours = pd.to_numeric(
         donnees["nombre_partants"], errors="coerce"

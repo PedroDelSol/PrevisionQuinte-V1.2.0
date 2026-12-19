@@ -284,9 +284,13 @@ def _definitions(configuration: Mapping[str, Any]) -> dict[str, dict[str, str]]:
 
     marche = {
         "cote_avant_course": (
-            "Cote directe",
+            "Cote avant départ",
             direct,
-            "Dernière cote directe disponible.",
+            (
+                "Course terminée : cote de référence PMU (environ 30 min avant "
+                "le départ), jamais la cote finale. Course à venir : dernière "
+                "cote disponible."
+            ),
         ),
         "probabilite_marche": (
             "Probabilité implicite normalisée",
@@ -297,16 +301,6 @@ def _definitions(configuration: Mapping[str, Any]) -> dict[str, dict[str, str]]:
             "Rang relatif de cote",
             "rang_percentile(cote dans la course)",
             "Position du cheval dans la hiérarchie des cotes.",
-        ),
-        "cote_reference": (
-            "Cote de référence",
-            direct,
-            "Cote de comparaison fournie par PMU.",
-        ),
-        "evolution_cote": (
-            "Évolution de cote",
-            "(cote_directe − cote_reference) / cote_reference",
-            "Négatif : cote raccourcie ; positif : cote allongée.",
         ),
     }
     for feature, (nom, formule, interpretation) in marche.items():
