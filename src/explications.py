@@ -585,6 +585,12 @@ def _definitions(configuration: Mapping[str, Any]) -> dict[str, dict[str, str]]:
             "Positif : le handicapeur a remonté le cheval ; négatif : il l'a baissé.",
         ),
     }
+    nouvelles["est_quinte"] = (
+        "Course",
+        "Course Quinté+",
+        "1 si la course support du Quinté+, 0 pour les autres courses importées",
+        "Les Quinté+ sont des handicaps à gros pelotons, plus ouverts que la moyenne.",
+    )
     for feature, (categorie, nom, formule, interpretation) in nouvelles.items():
         definitions[feature] = _definition(
             categorie,

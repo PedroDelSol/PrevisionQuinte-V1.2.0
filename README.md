@@ -207,6 +207,22 @@ synchronisation après son démarrage (dans la limite de
 `jours_rattrapage_maximum`, 150 jours par défaut), puis revérifie les deux
 derniers jours au plus une fois par quart d'heure.
 
+Par défaut (`perimetre_import` = `"toutes"` dans `application_config.json`),
+l'import récupère **toutes les courses françaises** du programme PMU, et pas
+seulement les Quinté+. Le modèle apprend ainsi l'historique complet des
+chevaux, jockeys et entraîneurs. Les pronostics, les archives et les
+backtests ne portent que sur les Quinté+ (colonne `est_quinte`). Les réponses
+brutes ne sont archivées que pour les Quinté+, sinon la base grossirait de
+plusieurs centaines de Mo.
+
+Premier remplissage conseillé (environ 40 courses par jour, à lancer une fois,
+cela peut prendre une demi-heure) :
+
+```powershell
+.\.venv\Scripts\python.exe -m src.import_pmu --toutes-courses --jours 150 --jours-futurs 7
+.\.venv\Scripts\python.exe -m src.entrainement
+```
+
 Importer manuellement des CSV :
 
 ```powershell

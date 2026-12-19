@@ -259,7 +259,7 @@ def test_jours_a_rattraper_remonte_a_la_course_sans_resultat(tmp_path: Path) -> 
 def test_telecharger_quintes_ignore_une_course_en_echec(monkeypatch) -> None:
     from src import import_pmu
 
-    def programme(jour):
+    def programme(jour, perimetre=None):
         return [
             {"jour": jour, "reunion": 1, "course": numero, "hippodrome": "T",
              "donnees": {}, "programme_endpoint": "x"}
@@ -276,3 +276,25 @@ def test_telecharger_quintes_ignore_une_course_en_echec(monkeypatch) -> None:
     monkeypatch.setattr(import_pmu, "_participants", participants)
     courses = import_pmu.telecharger_quintes(date(2026, 12, 19), jours=1)
     assert [course["course"] for course in courses] == [1]
+
+
+def test_toutes_courses_entrainement_mais_quinte_seul_evalue(tmp_path: Path) -> None:
+    courses = tmp_path / "courses.csv"
+    participations = tmp_path / "participations.csv"
+    base = tmp_path / "toutes.db"
+    generer_donnees(courses, participations)
+    importer_csv(courses, participations, base)
+    with connexion(base) as conn:
+        # Une course sur deux devient une course « ordinaire » (non Quinté+).
+        conn.execute("UPDATE courses SET est_quinte = 0 WHERE id % 2 = 0")
+        quinte_a_venir = conn.execute(
+            "SELECT COUNT(*) FROM courses c WHERE est_quinte = 1 AND NOT EXISTS ("
+            "SELECT 1 FROM participations p WHERE p.course_id = c.id "
+            "AND p.classement_final IS NOT NULL)"
+        ).fetchone()[0]
+
+    scores = entrainer_modele(base, tmp_path / "m.joblib", tmp_path / "m.json")
+    assert scores["backtest_test"]["nombre_courses"] == scores["courses_quinte_test"]
+    assert scores["courses_quinte_test"] > 0
+    a_predire = lister_courses_a_predire(base, a_partir_du="2000-01-01")
+    assert len(a_predire) == quinte_a_venir

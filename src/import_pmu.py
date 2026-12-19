@@ -29,6 +29,14 @@ SPECIALISATION = str(PMU_CONFIG["specialisation"])
 SOURCE = str(PMU_CONFIG["nom"])
 DELAI_REQUETE = int(PMU_CONFIG["delai_requete_secondes"])
 TELECHARGEMENTS_PARALLELES = int(PMU_CONFIG["telechargements_paralleles"])
+# « quinte » : uniquement les Quinté+ ; « toutes » : toutes les courses
+# françaises du programme, pour connaître l'historique complet des chevaux.
+PERIMETRE_IMPORT = str(PMU_CONFIG.get("perimetre_import", "quinte"))
+# Les réponses brutes ne sont archivées que pour les Quinté+, sinon la base
+# grossirait de plusieurs centaines de Mo.
+ARCHIVER_TOUTES_LES_REPONSES = bool(
+    PMU_CONFIG.get("archiver_reponses_toutes_courses", False)
+)
 HEADERS = {
     "Accept": "application/json",
     "User-Agent": str(PMU_CONFIG["user_agent"]),
@@ -54,7 +62,10 @@ def _json(url: str) -> dict[str, Any] | None:
         raise
 
 
-def _programme(jour: date) -> list[dict[str, Any]]:
+def _programme(
+    jour: date,
+    perimetre: str | None = None,
+) -> list[dict[str, Any]]:
     code_date = jour.strftime("%d%m%Y")
     parametres = urllib.parse.urlencode({"specialisation": SPECIALISATION})
     endpoint = f"{BASE_URL}/{code_date}?{parametres}"
@@ -62,6 +73,7 @@ def _programme(jour: date) -> list[dict[str, Any]]:
     if not donnees:
         return []
 
+    perimetre = perimetre or PERIMETRE_IMPORT
     courses_quinte: list[dict[str, Any]] = []
     for reunion in donnees["programme"].get("reunions", []):
         if reunion.get("pays", {}).get("code") != PMU_CONFIG["code_pays"]:
@@ -71,9 +83,10 @@ def _programme(jour: date) -> list[dict[str, Any]]:
                 pari.get("typePari") == PMU_CONFIG["type_pari_quinte"]
                 for pari in course.get("paris", [])
             )
-            if est_quinte:
+            if est_quinte or perimetre == "toutes":
                 courses_quinte.append(
                     {
+                        "est_quinte": bool(est_quinte),
                         "jour": jour,
                         "reunion": int(reunion["numOfficiel"]),
                         "course": int(course["numOrdre"]),
@@ -104,10 +117,13 @@ def _participants(course: dict[str, Any]) -> dict[str, Any]:
     return course
 
 
-def _programme_sans_echec(jour: date) -> list[dict[str, Any]]:
+def _programme_sans_echec(
+    jour: date,
+    perimetre: str | None = None,
+) -> list[dict[str, Any]]:
     """Programme d'une date ; une erreur réseau n'arrête pas tout l'import."""
     try:
-        return _programme(jour)
+        return _programme(jour, perimetre)
     except Exception as erreur:  # noqa: BLE001 - réseau ou format inattendu
         JOURNAL.warning("Programme PMU du %s ignoré : %s", jour, erreur)
         return []
@@ -132,6 +148,7 @@ def telecharger_quintes(
     date_fin: date,
     jours: int,
     jours_futurs: int = 0,
+    perimetre: str | None = None,
 ) -> list[dict[str, Any]]:
     """Télécharge l'historique récent et les prochains Quinté+ publiés.
 
@@ -146,7 +163,9 @@ def telecharger_quintes(
         for decalage in range(1, jours_futurs + 1)
     )
     with ThreadPoolExecutor(max_workers=TELECHARGEMENTS_PARALLELES) as pool:
-        programmes = list(pool.map(_programme_sans_echec, dates))
+        programmes = list(
+            pool.map(lambda jour: _programme_sans_echec(jour, perimetre), dates)
+        )
     courses = [course for programme in programmes for course in programme]
     with ThreadPoolExecutor(max_workers=TELECHARGEMENTS_PARALLELES) as pool:
         courses = [
@@ -176,13 +195,14 @@ def jours_a_rattraper(
         SELECT
             (SELECT MIN(c.date_course) FROM courses c
               WHERE c.date_course < :aujourdhui
+                AND c.est_quinte = 1
                 AND NOT EXISTS (
                     SELECT 1 FROM participations p
                     WHERE p.course_id = c.id
                       AND p.classement_final IS NOT NULL
                 )) AS premiere_sans_resultat,
             (SELECT MAX(c.date_course) FROM courses c
-              WHERE EXISTS (
+              WHERE c.est_quinte = 1 AND EXISTS (
                     SELECT 1 FROM participations p
                     WHERE p.course_id = c.id
                       AND p.classement_final IS NOT NULL
@@ -397,8 +417,7 @@ def importer_quintes(
     db_path = Path(db_path)
     initialiser_base(db_path)
 
-    with sqlite3.connect(db_path) as conn:
-        conn.execute("PRAGMA foreign_keys = ON")
+    with connexion(db_path) as conn:
         if remplacer:
             conn.execute("DELETE FROM cotes_snapshots")
             conn.execute("DELETE FROM ingestion_payloads")
@@ -424,21 +443,23 @@ def importer_quintes(
                 f"PMU-{item['jour']:%Y%m%d}-"
                 f"R{item['reunion']}C{item['course']}"
             )
-            nombre_payloads += _enregistrer_payload(
-                conn,
-                code_source,
-                "course",
-                str(item.get("programme_endpoint") or BASE_URL),
-                course,
-            )
-            nombre_payloads += _enregistrer_payload(
-                conn,
-                code_source,
-                "participants",
-                str(item.get("participants_endpoint") or BASE_URL),
-                item.get("participants_payload")
-                or {"participants": item["participants"]},
-            )
+            est_quinte = bool(item.get("est_quinte", True))
+            if est_quinte or ARCHIVER_TOUTES_LES_REPONSES:
+                nombre_payloads += _enregistrer_payload(
+                    conn,
+                    code_source,
+                    "course",
+                    str(item.get("programme_endpoint") or BASE_URL),
+                    course,
+                )
+                nombre_payloads += _enregistrer_payload(
+                    conn,
+                    code_source,
+                    "participants",
+                    str(item.get("participants_endpoint") or BASE_URL),
+                    item.get("participants_payload")
+                    or {"participants": item["participants"]},
+                )
             hippodrome_id = _id_dimension(
                 conn, "hippodromes", item["hippodrome"].strip()
             )
@@ -461,8 +482,8 @@ def importer_quintes(
                     code_source, date_course, heure_depart, hippodrome_id,
                     discipline, distance, type_depart, allocation, etat_piste,
                     nombre_partants, libelle, corde, type_piste, categorie,
-                    conditions
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    conditions, est_quinte
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(code_source) DO UPDATE SET
                     date_course = excluded.date_course,
                     heure_depart = excluded.heure_depart,
@@ -477,7 +498,8 @@ def importer_quintes(
                     corde = excluded.corde,
                     type_piste = excluded.type_piste,
                     categorie = excluded.categorie,
-                    conditions = excluded.conditions
+                    conditions = excluded.conditions,
+                    est_quinte = MAX(courses.est_quinte, excluded.est_quinte)
                 """,
                 (
                     code_source,
@@ -495,6 +517,7 @@ def importer_quintes(
                     course.get("typePiste"),
                     course.get("categorieParticularite"),
                     course.get("conditions"),
+                    int(est_quinte),
                 ),
             )
             course_id = int(
@@ -678,6 +701,14 @@ def main() -> None:
     parser.add_argument("--date-fin", type=date.fromisoformat, default=date.today())
     parser.add_argument("--base", type=Path, default=DB_PATH)
     parser.add_argument(
+        "--toutes-courses",
+        action="store_true",
+        help=(
+            "Importe toutes les courses françaises, pas seulement les Quinté+ "
+            "(par défaut : réglage perimetre_import)."
+        ),
+    )
+    parser.add_argument(
         "--rattraper",
         action="store_true",
         help="Remonte jusqu'à la plus ancienne course sans résultat (ignore --jours).",
@@ -703,10 +734,11 @@ def main() -> None:
         args.date_fin,
         jours,
         jours_futurs=args.jours_futurs,
+        perimetre="toutes" if args.toutes_courses else None,
     )
     compteurs = importer_quintes(courses, args.base, remplacer=args.remplacer)
     print(
-        f"Import PMU terminé : {compteurs['courses']} courses Quinté+, "
+        f"Import PMU terminé : {compteurs['courses']} courses, "
         f"{compteurs['participations']} participations, "
         f"{compteurs['payloads']} nouveaux instantanés bruts et "
         f"{compteurs['cotes_snapshots']} nouvelles cotes horodatées."

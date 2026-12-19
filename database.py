@@ -20,6 +20,8 @@ COLONNES_MIGRATION = {
         "type_piste": "TEXT",
         "categorie": "TEXT",
         "conditions": "TEXT",
+        # Les bases V1.2 ne contiennent que des Quinté+ : 1 par défaut.
+        "est_quinte": "INTEGER NOT NULL DEFAULT 1",
     },
     "participations": {
         "musique": "TEXT",

@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 from config import DB_PATH, MODEL_CONFIG, MODEL_PATH
-from database import connexion
+from database import connexion, initialiser_base
 from src.features import construire_features
 from src.scoring import appliquer_score_secondaire
 
@@ -85,6 +85,7 @@ def lister_courses_a_predire(
         JOIN hippodromes h ON h.id = c.hippodrome_id
         LEFT JOIN meteo_courses m ON m.course_id = c.id
         WHERE c.date_course >= ?
+          AND c.est_quinte = 1
           AND NOT EXISTS (
             SELECT 1 FROM participations p
             WHERE p.course_id = c.id AND p.classement_final IS NOT NULL
@@ -344,6 +345,7 @@ def main() -> None:
     parser.add_argument("--base", type=Path, default=DB_PATH)
     parser.add_argument("--modele", type=Path, default=MODEL_PATH)
     args = parser.parse_args()
+    initialiser_base(args.base)
     classement, resume = predire_course(args.course, args.base, args.modele)
     print(f"Quinté : {' - '.join(map(str, resume['quinte']))}")
     print(f"Compléments : {' - '.join(map(str, resume['complements']))}")
