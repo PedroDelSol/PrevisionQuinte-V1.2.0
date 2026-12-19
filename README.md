@@ -14,6 +14,8 @@ Visual Studio 2022 et inclut :
 - un score secondaire à dix coefficients ajustables sans réentraînement ;
 - une optimisation automatique des coefficients sur des courses hors apprentissage ;
 - un backtest métier indiquant les vrais Top 5 retrouvés dans les Top 5, 7 et 8 ;
+- un contrôle des paris Tiercé, Quarté+ et Quinté+ (ordre, désordre, bonus 3,
+  bonus 4 et bonus 4 sur 5) dans le backtest et les archives ;
 - des probabilités de finir dans les cinq premiers et de gagner ;
 - une sélection principale de cinq chevaux et trois compléments ;
 - une interface Streamlit premium, responsive et organisée par vues ;
@@ -108,6 +110,8 @@ PrevisionQuinte/
 │   ├── meteo_ecmwf.py
 │   ├── features.py
 │   ├── scoring.py              Score secondaire, optimisation et backtest
+│   ├── paris.py                Contrôle Tiercé / Quarté+ / Quinté+
+│   ├── vue_paris.py            Affichage du contrôle des paris
 │   ├── explications.py          Catalogue dynamique des formules
 │   ├── entrainement.py
 │   ├── prediction.py
