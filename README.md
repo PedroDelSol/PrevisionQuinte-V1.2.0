@@ -194,6 +194,18 @@ Synchroniser 30 jours de Quinté+ et les prochains programmes publiés :
 .\.venv\Scripts\python.exe -m src.meteo_ecmwf --jours 30 --jours-futurs 7
 ```
 
+Rattraper toutes les courses restées sans résultat (par exemple après
+plusieurs jours sans ouvrir l'application) :
+
+```powershell
+.\.venv\Scripts\python.exe -m src.import_pmu --rattraper
+```
+
+L'application fait aussi ce rattrapage automatiquement à la première
+synchronisation après son démarrage (dans la limite de
+`jours_rattrapage_maximum`, 150 jours par défaut), puis revérifie les deux
+derniers jours au plus une fois par quart d'heure.
+
 Importer manuellement des CSV :
 
 ```powershell

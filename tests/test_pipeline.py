@@ -7,7 +7,7 @@ from pathlib import Path
 
 import joblib
 
-from database import connexion
+from database import connexion, initialiser_base
 from src.archives import charger_archive, lister_courses_archivees
 from src.entrainement import entrainer_modele
 from src.explications import (
@@ -222,3 +222,55 @@ def test_progression_musique_respecte_ordre_pmu() -> None:
     degradation = _analyser_musique("3p2p1p", 12)
     assert amelioration["forme_musique_progression"] > 0
     assert degradation["forme_musique_progression"] < 0
+
+
+def test_jours_a_rattraper_remonte_a_la_course_sans_resultat(tmp_path: Path) -> None:
+    from src.import_pmu import jours_a_rattraper
+
+    base = tmp_path / "rattrapage.db"
+    initialiser_base(base)
+    assert jours_a_rattraper(base, date(2026, 12, 19), 2, 120) == 120
+    with connexion(base) as conn:
+        conn.execute("INSERT INTO hippodromes(nom) VALUES ('Test')")
+        conn.execute("INSERT INTO chevaux(nom) VALUES ('A')")
+        for code, jour, classement in [
+            ("C1", "2026-11-10", 1),
+            ("C2", "2026-11-18", None),
+            ("C3", "2026-12-20", None),
+        ]:
+            course_id = conn.execute(
+                "INSERT INTO courses(code_source, date_course, hippodrome_id, "
+                "discipline, distance, nombre_partants) "
+                "VALUES (?, ?, 1, 'Plat', 2000, 10)",
+                (code, jour),
+            ).lastrowid
+            conn.execute(
+                "INSERT INTO participations(course_id, cheval_id, numero, "
+                "classement_final) VALUES (?, 1, 1, ?)",
+                (course_id, classement),
+            )
+    # 18/11 sans résultat → 32 jours à revérifier jusqu'au 19/12 inclus.
+    assert jours_a_rattraper(base, date(2026, 12, 19), 2, 120) == 32
+    assert jours_a_rattraper(base, date(2026, 12, 19), 2, 20) == 20
+
+
+def test_telecharger_quintes_ignore_une_course_en_echec(monkeypatch) -> None:
+    from src import import_pmu
+
+    def programme(jour):
+        return [
+            {"jour": jour, "reunion": 1, "course": numero, "hippodrome": "T",
+             "donnees": {}, "programme_endpoint": "x"}
+            for numero in (1, 2)
+        ]
+
+    def participants(course):
+        if course["course"] == 2:
+            raise RuntimeError("source indisponible")
+        course["participants"] = []
+        return course
+
+    monkeypatch.setattr(import_pmu, "_programme", programme)
+    monkeypatch.setattr(import_pmu, "_participants", participants)
+    courses = import_pmu.telecharger_quintes(date(2026, 12, 19), jours=1)
+    assert [course["course"] for course in courses] == [1]

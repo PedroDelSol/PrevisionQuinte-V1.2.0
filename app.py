@@ -15,7 +15,11 @@ import streamlit as st
 from config import APP_CONFIG, DB_PATH, MODEL_PATH
 from initialiser import initialiser_application
 from src.features import charger_participations
-from src.import_pmu import importer_quintes, telecharger_quintes
+from src.import_pmu import (
+    importer_quintes,
+    jours_a_rattraper,
+    telecharger_quintes,
+)
 from src.meteo_ecmwf import synchroniser_meteo
 from src.prediction import lister_courses_a_predire, predire_course
 from src.scoring import (
@@ -107,6 +111,7 @@ def _etat_serveur() -> dict[str, Any]:
         "verrou": threading.Lock(),
         "initialise": False,
         "derniere_synchro": 0.0,
+        "rattrapage_effectue": False,
         "message": None,
         "erreur": None,
     }
@@ -132,11 +137,17 @@ def _synchronisation_automatique() -> None:
     synchronisation = APP_CONFIG["synchronisation"]
     try:
         with st.spinner("Actualisation discrète des prochains Quinté+…"):
+            # Au premier passage après le démarrage du serveur, remonte jusqu'à
+            # la plus ancienne course sans résultat pour combler les jours où
+            # l'application est restée fermée. Ensuite, quelques jours suffisent.
+            jours_pmu = (
+                int(synchronisation["jours_recherche_automatique"])
+                if etat["rattrapage_effectue"]
+                else jours_a_rattraper(DB_PATH)
+            )
             courses = telecharger_quintes(
                 date_fin=date.today(),
-                jours=int(
-                    synchronisation["jours_recherche_automatique"]
-                ),
+                jours=jours_pmu,
                 jours_futurs=int(synchronisation["jours_futurs"]),
             )
             resultat_pmu = importer_quintes(
@@ -146,8 +157,9 @@ def _synchronisation_automatique() -> None:
             )
             resultat_meteo = synchroniser_meteo(
                 db_path=DB_PATH,
-                jours_historique=int(
-                    synchronisation["jours_historique"]
+                jours_historique=max(
+                    jours_pmu,
+                    int(synchronisation["jours_historique"]),
                 ),
                 jours_futurs=int(synchronisation["jours_futurs"]),
             )
@@ -158,6 +170,7 @@ def _synchronisation_automatique() -> None:
             f"ECMWF : {resultat_meteo['courses']} mises à jour."
         )
         etat["erreur"] = None
+        etat["rattrapage_effectue"] = True
         st.cache_data.clear()
     except Exception as erreur:
         etat["erreur"] = str(erreur)
