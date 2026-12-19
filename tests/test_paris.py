@@ -57,3 +57,27 @@ def test_normaliser_probabilites() -> None:
     top5 = normaliser_probabilites([0.95, 0.9, 0.6, 0.5, 0.4, 0.3, 0.2], total=5)
     assert abs(top5.sum() - 5) < 1e-6
     assert top5.max() <= 1.0
+
+
+def test_taux_entite_fenetre_n_utilise_que_les_jours_anterieurs() -> None:
+    import pandas as pd
+
+    from src.features import _taux_entite_fenetre
+
+    donnees = pd.DataFrame(
+        {
+            "jockey_id": [1, 1, 1, 1],
+            "course_id": [10, 11, 12, 13],
+            "date_course": pd.to_datetime(
+                ["2026-01-01", "2026-01-20", "2026-01-20", "2026-04-01"]
+            ),
+            "top5_observe": [1.0, 0.0, 1.0, None],
+        }
+    )
+    taux, nombres = _taux_entite_fenetre(donnees, "jockey_id", 60)
+    assert pd.isna(taux[0]) and nombres[0] == 0
+    # Les deux courses du 20/01 ne voient que celle du 01/01, pas l'autre du même jour.
+    assert taux[1] == 1.0 and nombres[1] == 1
+    assert taux[2] == 1.0 and nombres[2] == 1
+    # Le 01/04, la fenêtre de 60 jours ne contient plus aucune course.
+    assert pd.isna(taux[3]) and nombres[3] == 0

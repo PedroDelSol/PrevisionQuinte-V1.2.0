@@ -111,6 +111,7 @@ PrevisionQuinte/
 │   ├── features.py
 │   ├── scoring.py              Score secondaire, optimisation et backtest
 │   ├── paris.py                Contrôle Tiercé / Quarté+ / Quinté+
+│   ├── evaluation_variables.py Apport de chaque groupe de variables
 │   ├── vue_paris.py            Affichage du contrôle des paris
 │   ├── explications.py          Catalogue dynamique des formules
 │   ├── entrainement.py
@@ -330,6 +331,18 @@ des probabilités de victoire vaut 100 % et celle des Top 5 vaut 5. La vue
 La vue **Modèle** affiche une validation glissante : le ranker est réentraîné
 et testé sur plusieurs périodes successives, et comparé au classement par la
 cote seule sur les mêmes courses.
+
+### Mesurer l'apport d'un groupe de variables
+
+```powershell
+.\.venv\Scripts\python.exe -m src.evaluation_variables
+```
+
+Le script compare, en validation glissante moyennée sur trois graines, le
+ranker avec les variables de base, avec chaque groupe ajouté en V1.3
+(`NOUVELLES_FEATURES` dans `src/features.py`) et avec toutes les variables,
+puis le classement par la cote seule. Un écart inférieur à deux fois sa
+marge (±) n'est pas significatif.
 
 ## 8. Limites et prochaines améliorations
 

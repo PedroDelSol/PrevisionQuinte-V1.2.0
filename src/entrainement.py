@@ -417,7 +417,15 @@ def validation_glissante(
                 for horizon in ("5", "7", "8")
             },
         }
-    return {"plis": plis, "synthese": synthese}
+    details = {
+        methode: {
+            str(course["course_id"]): int(course["top5"])
+            for resultat in liste
+            for course in resultat.get("courses", [])
+        }
+        for methode, liste in resultats.items()
+    }
+    return {"plis": plis, "synthese": synthese, "details_top5": details}
 
 
 def entrainer_modele(

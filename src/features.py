@@ -112,7 +112,41 @@ NUMERIC_COLUMNS = [
     "engagement",
     "supplement",
     "taux_donnees_disponibles",
+    # Variables ajoutées en V1.3 (voir NOUVELLES_FEATURES ci-dessous).
+    "taux_top5_jockey_recent",
+    "nb_jockey_recent",
+    "taux_top5_entraineur_recent",
+    "nb_entraineur_recent",
+    "taux_top5_corde_hippodrome_avant",
+    "nb_corde_hippodrome_avant",
+    "deferre_4",
+    "premier_deferre_4",
+    "premieres_oeilleres",
+    "variation_valeur_handicap",
 ]
+
+# Groupes de variables ajoutés en V1.3, évalués un par un face aux cotes par
+# src/evaluation_variables.py.
+NOUVELLES_FEATURES = {
+    "Jockey / entraîneur récents": [
+        "taux_top5_jockey_recent",
+        "nb_jockey_recent",
+        "taux_top5_entraineur_recent",
+        "nb_entraineur_recent",
+    ],
+    "Corde × hippodrome": [
+        "taux_top5_corde_hippodrome_avant",
+        "nb_corde_hippodrome_avant",
+    ],
+    "Ferrure et œillères": [
+        "deferre_4",
+        "premier_deferre_4",
+        "premieres_oeilleres",
+    ],
+    "Variation de valeur handicap": [
+        "variation_valeur_handicap",
+    ],
+}
 
 FEATURE_COLUMNS = CATEGORICAL_COLUMNS + NUMERIC_COLUMNS
 
@@ -419,6 +453,47 @@ def _compter_courses_fenetre(donnees: pd.DataFrame, jours: int) -> pd.Series:
     return resultat
 
 
+def _taux_entite_fenetre(
+    donnees: pd.DataFrame,
+    cle: str,
+    jours: int,
+) -> tuple[pd.Series, pd.Series]:
+    """Taux de Top 5 d'une entité sur les ``jours`` précédant la course.
+
+    Seules les courses des jours strictement antérieurs comptent : une course
+    du même jour, même plus tôt, n'est pas prise en compte.
+    """
+    resume = (
+        donnees.groupby([cle, "course_id", "date_course"], as_index=False)[
+            "top5_observe"
+        ]
+        .agg(["sum", "count"])
+        .reset_index()
+        .sort_values([cle, "date_course"])
+    )
+    taux = pd.Series(np.nan, index=resume.index, dtype=float)
+    nombres = pd.Series(0.0, index=resume.index, dtype=float)
+    fenetre = np.timedelta64(int(jours), "D")
+    for _, groupe in resume.groupby(cle, sort=False):
+        dates = groupe["date_course"].to_numpy(dtype="datetime64[ns]")
+        sommes = np.concatenate([[0.0], np.cumsum(groupe["sum"].to_numpy(float))])
+        comptes = np.concatenate([[0.0], np.cumsum(groupe["count"].to_numpy(float))])
+        fins = np.searchsorted(dates, dates, side="left")
+        debuts = np.searchsorted(dates, dates - fenetre, side="left")
+        total = comptes[fins] - comptes[debuts]
+        succes = sommes[fins] - sommes[debuts]
+        nombres.loc[groupe.index] = total
+        taux.loc[groupe.index] = np.where(total > 0, succes / np.maximum(total, 1), np.nan)
+    resume["taux"] = taux
+    resume["nombre"] = nombres
+    index = pd.MultiIndex.from_frame(donnees[[cle, "course_id"]])
+    indexe = resume.set_index([cle, "course_id"])
+    return (
+        pd.Series(indexe["taux"].reindex(index).to_numpy(), index=donnees.index),
+        pd.Series(indexe["nombre"].reindex(index).to_numpy(), index=donnees.index),
+    )
+
+
 def construire_features(
     db_path: Path | str = DB_PATH,
 ) -> pd.DataFrame:
@@ -678,6 +753,65 @@ def construire_features(
         donnees[colonne_taux] = taux
         if colonne_nombre:
             donnees[colonne_nombre] = nombres
+
+    # --- Variables V1.3 -------------------------------------------------
+    jours_forme_entites = int(
+        MODEL_CONFIG["historique"].get("jours_forme_jockey_entraineur", 60)
+    )
+    for entite, prefixe in (("jockey_id", "jockey"), ("entraineur_id", "entraineur")):
+        taux, nombres = _taux_entite_fenetre(
+            donnees.assign(**{entite: donnees[entite].fillna(-1)}),
+            entite,
+            jours_forme_entites,
+        )
+        donnees[f"taux_top5_{prefixe}_recent"] = taux.where(donnees[entite].notna())
+        donnees[f"nb_{prefixe}_recent"] = nombres.where(donnees[entite].notna())
+
+    # Effet de la place au départ, propre à l'hippodrome, à la discipline et
+    # à la distance : taux de Top 5 historique des partants partis du même
+    # tiers de la corde (intérieur, milieu, extérieur), toutes courses
+    # antérieures confondues.
+    position = pd.to_numeric(donnees["position_depart"], errors="coerce").fillna(
+        pd.to_numeric(donnees["numero"], errors="coerce")
+    )
+    relative = (position - 1) / (nombre_partants_valide - 1)
+    donnees["tiers_corde"] = pd.cut(
+        relative.clip(0, 1),
+        bins=[-0.01, 1 / 3, 2 / 3, 1.0],
+        labels=["interieur", "milieu", "exterieur"],
+    ).astype(str)
+    donnees["tranche_distance"] = (
+        pd.to_numeric(donnees["distance"], errors="coerce") / 200
+    ).round().mul(200)
+    (
+        donnees["taux_top5_corde_hippodrome_avant"],
+        donnees["nb_corde_hippodrome_avant"],
+    ) = _statistiques_entite_avant_course(
+        donnees,
+        ["hippodrome", "discipline", "tranche_distance", "tiers_corde"],
+    )
+
+    # Ferrure et œillères : « D4 » = déferré des quatre pieds (trot). Les
+    # « premières » fois ne sont connues que si la sortie précédente du
+    # cheval est dans la base ; sinon la valeur reste vide.
+    deferre = donnees["deferre"].fillna("").astype(str)
+    donnees["deferre_4"] = deferre.eq("DEFERRE_ANTERIEURS_POSTERIEURS").astype(float)
+    precedent_d4 = donnees.groupby("cheval_id", sort=False)["deferre_4"].shift(1)
+    donnees["premier_deferre_4"] = (
+        (donnees["deferre_4"].eq(1) & precedent_d4.eq(0)).astype(float)
+    ).where(precedent_d4.notna())
+    avec_oeilleres = (
+        donnees["oeilleres"].fillna("SANS_OEILLERES").astype(str).ne("SANS_OEILLERES")
+    ).astype(float)
+    precedent_oeilleres = avec_oeilleres.groupby(donnees["cheval_id"]).shift(1)
+    donnees["premieres_oeilleres"] = (
+        (avec_oeilleres.eq(1) & precedent_oeilleres.eq(0)).astype(float)
+    ).where(precedent_oeilleres.notna())
+
+    valeur = pd.to_numeric(donnees["valeur_handicap"], errors="coerce")
+    donnees["variation_valeur_handicap"] = valeur - valeur.groupby(
+        donnees["cheval_id"], sort=False
+    ).shift(1)
 
     donnees["taux_donnees_disponibles"] = donnees[QUALITY_COLUMNS].notna().mean(
         axis=1

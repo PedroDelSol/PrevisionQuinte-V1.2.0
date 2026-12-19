@@ -3,6 +3,7 @@
     "jours_entrainement": 365,
     "courses_recentes": 6,
     "decroissance_forme_jours": 60,
+    "jours_forme_jockey_entraineur": 60,
     "poids_musique_recente": [
       0.30,
       0.24,
