@@ -101,6 +101,14 @@ def afficher_vue_ensemble(
 ) -> None:
     afficher_resume_course(course)
 
+    if resume.get("modele_sans_cote"):
+        st.info(
+            "Les cotes ne sont publiées que pour "
+            f"{float(resume.get('couverture_cote', 0)):.0%} des partants : ce "
+            "pronostic utilise le modèle entraîné sans les cotes. Revenez plus "
+            "près du départ pour un pronostic qui en tient compte."
+        )
+
     if pd.notna(course.get("temperature_c")):
         st.caption(
             f"Conditions {course.get('type_prevision') or 'météo'} · ECMWF IFS"
@@ -399,6 +407,7 @@ def afficher_modele() -> None:
                 metriques.get("backtest_coefficients_defaut") or {},
             ),
             ("Marché seul", metriques.get("backtest_marche_seul") or {}),
+            ("Modèle sans cote", metriques.get("backtest_sans_cote") or {}),
         ]
         lignes_comparaison = []
         for libelle, resultat in comparaisons:
@@ -457,6 +466,54 @@ def afficher_modele() -> None:
                             max_value=1,
                         )
                     },
+                )
+
+        validation = (metriques.get("validation_glissante") or {})
+        synthese = validation.get("synthese") or {}
+        if synthese:
+            titre_section(
+                "Validation glissante",
+                "Le modèle bat-il les cotes ?",
+                (
+                    "Le modèle est réentraîné puis testé sur plusieurs périodes "
+                    "successives. Plus fiable qu’un seul backtest d’une vingtaine "
+                    "de courses."
+                ),
+            )
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {
+                            "Méthode": methode,
+                            "Courses": int(valeurs["nombre_courses"]),
+                            "Top 5": float(valeurs["horizons"]["5"]),
+                            "Top 7": float(valeurs["horizons"]["7"]),
+                            "Top 8": float(valeurs["horizons"]["8"]),
+                        }
+                        for methode, valeurs in synthese.items()
+                    ]
+                ),
+                width="stretch",
+                hide_index=True,
+                column_config={
+                    horizon: st.column_config.NumberColumn(format="%.2f / 5")
+                    for horizon in ("Top 5", "Top 7", "Top 8")
+                },
+            )
+            plis = validation.get("plis") or []
+            if plis:
+                st.dataframe(
+                    pd.DataFrame(plis).rename(
+                        columns={
+                            "debut_test": "Début",
+                            "fin_test": "Fin",
+                            "nombre_courses": "Courses",
+                            "modele_top5": "Modèle Top 5",
+                            "marche_top5": "Marché Top 5",
+                        }
+                    ),
+                    width="stretch",
+                    hide_index=True,
                 )
 
         titre_section(

@@ -10,12 +10,57 @@ from pathlib import Path
 from typing import Any
 
 import joblib
+import numpy as np
 import pandas as pd
 
 from config import DB_PATH, MODEL_CONFIG, MODEL_PATH
 from database import connexion
 from src.features import construire_features
 from src.scoring import appliquer_score_secondaire
+
+
+def paquet_pour_explication(
+    paquet: Mapping[str, Any],
+    modele_sans_cote: bool,
+) -> dict[str, Any]:
+    """Retourne les modèles réellement utilisés pour un pronostic."""
+    if not modele_sans_cote or not paquet.get("sans_cote"):
+        return dict(paquet)
+    sans_cote = paquet["sans_cote"]
+    return {
+        **paquet,
+        **sans_cote,
+        "categorical_columns": [
+            colonne
+            for colonne in paquet.get("categorical_columns", [])
+            if colonne in sans_cote["feature_columns"]
+        ],
+    }
+
+
+def normaliser_probabilites(
+    probabilites: Any,
+    total: float,
+    iterations: int = 50,
+) -> np.ndarray:
+    """Met à l'échelle les probabilités d'une course pour qu'elles somment à ``total``.
+
+    Les classifieurs estiment chaque cheval séparément : la somme des
+    probabilités de victoire d'une course ne faisait pas 1, ni celle du
+    Top 5 ne faisait 5. On multiplie par un facteur commun, puis on
+    plafonne à 1 et on redistribue l'excédent sur les autres chevaux.
+    """
+    valeurs = np.clip(np.asarray(probabilites, dtype=float), 1e-9, 1.0)
+    total = float(min(total, len(valeurs)))
+    for _ in range(iterations):
+        libres = valeurs < 1.0
+        reste = total - float(valeurs[~libres].sum())
+        somme_libres = float(valeurs[libres].sum())
+        if somme_libres <= 0 or abs(somme_libres - reste) < 1e-9:
+            break
+        valeurs[libres] *= reste / somme_libres
+        valeurs = np.clip(valeurs, 0.0, 1.0)
+    return valeurs
 
 
 def lister_courses_a_predire(
@@ -70,18 +115,41 @@ def predire_course(
     partants = donnees.loc[donnees["code_source"].eq(code_course)].copy()
     if partants.empty:
         raise ValueError(f"Course inconnue : {code_course}")
-    colonnes = paquet["feature_columns"]
-    modele_top5 = paquet.get("modele_top5", paquet["modele"])
-    modele_victoire = paquet.get("modele_victoire")
-    partants["probabilite_top5"] = modele_top5.predict_proba(
+    # Sans cote pour la majorité des partants (pronostic de la veille ou du
+    # matin), on utilise les modèles entraînés sans les variables de marché.
+    couverture_cote = float(
+        pd.to_numeric(partants["cote_avant_course"], errors="coerce").notna().mean()
+    )
+    seuil_cote = float(
+        MODEL_CONFIG["selection"].get("couverture_cote_minimale", 0.5)
+    )
+    sans_cote = paquet.get("sans_cote")
+    utilise_sans_cote = sans_cote is not None and couverture_cote < seuil_cote
+    source_modeles = sans_cote if utilise_sans_cote else paquet
+    colonnes = source_modeles["feature_columns"]
+    modele_top5 = source_modeles.get("modele_top5", paquet.get("modele"))
+    modele_victoire = source_modeles.get("modele_victoire")
+    # Probabilités brutes de CatBoost (celles que SHAP décompose), puis
+    # probabilités cohérentes à l'échelle de la course.
+    partants["probabilite_top5_brute"] = modele_top5.predict_proba(
         partants[colonnes]
     )[:, 1]
-    partants["probabilite_victoire"] = (
-        modele_victoire.predict_proba(partants[colonnes])[:, 1]
-        if modele_victoire is not None
-        else pd.NA
+    partants["probabilite_top5"] = normaliser_probabilites(
+        partants["probabilite_top5_brute"],
+        total=min(int(MODEL_CONFIG["cibles"]["rang_max_top5"]), len(partants)),
     )
-    modele_classement = paquet.get("modele_classement")
+    if modele_victoire is not None:
+        partants["probabilite_victoire_brute"] = modele_victoire.predict_proba(
+            partants[colonnes]
+        )[:, 1]
+        partants["probabilite_victoire"] = normaliser_probabilites(
+            partants["probabilite_victoire_brute"],
+            total=1,
+        )
+    else:
+        partants["probabilite_victoire_brute"] = pd.NA
+        partants["probabilite_victoire"] = pd.NA
+    modele_classement = source_modeles.get("modele_classement")
     score_ranker_brut = (
         modele_classement.predict(partants[colonnes])
         if modele_classement is not None
@@ -231,6 +299,8 @@ def predire_course(
         "version_modele": paquet.get("date_entrainement_utc"),
         "est_reconstituee": reconstituee,
         "coefficients": coefficients_utilises,
+        "modele_sans_cote": utilise_sans_cote,
+        "couverture_cote": couverture_cote,
     }
     colonnes_sortie = [
         "rang_predit",
@@ -240,6 +310,8 @@ def predire_course(
         "cote_avant_course",
         "probabilite_top5",
         "probabilite_victoire",
+        "probabilite_top5_brute",
+        "probabilite_victoire_brute",
         "score_catboost",
         "score_final",
         "score_forme",

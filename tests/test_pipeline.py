@@ -80,6 +80,8 @@ def test_pipeline_complet(tmp_path: Path) -> None:
     assert len(resume["complements"]) == 3
     assert classement["probabilite_top5"].between(0, 1).all()
     assert classement["probabilite_victoire"].between(0, 1).all()
+    assert abs(classement["probabilite_victoire"].sum() - 1) < 1e-6
+    assert abs(classement["probabilite_top5"].sum() - 5) < 1e-6
     assert classement["score_catboost"].between(0, 1).all()
     assert classement["score_final"].between(0, 1).all()
     assert classement["score_final"].is_monotonic_decreasing
@@ -149,7 +151,7 @@ def test_pipeline_complet(tmp_path: Path) -> None:
     assert explication["ecart"] < 1e-9
     assert abs(
         explication["probabilite_modele"]
-        - float(classement.iloc[0]["probabilite_top5"])
+        - float(classement.iloc[0]["probabilite_top5_brute"])
     ) < 1e-9
 
 

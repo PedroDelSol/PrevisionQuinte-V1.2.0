@@ -15,6 +15,7 @@ from config import DB_PATH, MODEL_CONFIG, MODEL_PATH
 from database import connexion
 from src.explications import contributions_locales, tableau_calculs
 from src.features import QUALITY_COLUMNS, construire_features
+from src.prediction import paquet_pour_explication
 from src.scoring import (
     COMPOSANTES_SCORE,
     LIBELLES_COMPOSANTES,
@@ -153,8 +154,13 @@ def _afficher_decomposition(
     )
     metriques[2].metric("Score logit F(x)", f"{resume['logit']:+.4f}")
     metriques[3].metric(
-        f"Probabilité {cible_affichee}",
+        f"Probabilité {cible_affichee} brute",
         f"{resume['probabilite_modele']:.1%}",
+        help=(
+            "Probabilité donnée par CatBoost pour ce cheval seul. Celle affichée "
+            "dans le classement est remise à l'échelle de la course (somme des "
+            "victoires = 100 %, somme des Top 5 = 5)."
+        ),
     )
     st.markdown(
         '<div class="pq-formula">'
@@ -493,6 +499,7 @@ def afficher_calculs_detailles(
     version_base: int,
     version_modele: int,
     coefficients: dict[str, float],
+    modele_sans_cote: bool = False,
 ) -> None:
     """Affiche les valeurs exactes, formules et contributions d'un cheval."""
     titre_section(
@@ -504,7 +511,15 @@ def afficher_calculs_detailles(
         ),
     )
     donnees_course = _features_course(code_course, version_base)
-    paquet = _paquet_modele(str(MODEL_PATH), version_modele)
+    paquet = paquet_pour_explication(
+        _paquet_modele(str(MODEL_PATH), version_modele),
+        modele_sans_cote,
+    )
+    if modele_sans_cote:
+        st.info(
+            "Peu de cotes sont publiées pour cette course : le pronostic utilise "
+            "le modèle entraîné sans les variables de cote."
+        )
     if donnees_course.empty:
         st.info("Les features de cette course ne sont pas disponibles.")
         return

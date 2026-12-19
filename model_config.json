@@ -33,6 +33,7 @@
     "nombre_dates_minimum": 5,
     "part_validation": 0.3,
     "seuil_classification": 0.5,
+    "validation_glissante": true,
     "random_forest_secours": {
       "n_estimators": 300,
       "min_samples_leaf": 3,
@@ -47,6 +48,7 @@
   "selection": {
     "nombre_quinte": 5,
     "nombre_complements": 3,
+    "couverture_cote_minimale": 0.5,
     "libelles_confiance": [
       "Élevé",
       "Moyen",
@@ -72,5 +74,7 @@
       "marche": 0.6
     }
   },
-  "features_desactivees": []
+  "features_desactivees": [
+    "nom_cheval"
+  ]
 }

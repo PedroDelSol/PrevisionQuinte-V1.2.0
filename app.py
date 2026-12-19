@@ -357,6 +357,7 @@ elif navigation == "Calculs détaillés":
             version_base=version_base,
             version_modele=version_modele,
             coefficients=resume.get("coefficients", {}),
+            modele_sans_cote=bool(resume.get("modele_sans_cote")),
         )
 
 elif navigation == "Archives":
