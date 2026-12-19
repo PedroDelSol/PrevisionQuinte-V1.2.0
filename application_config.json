@@ -2,9 +2,10 @@
   "synchronisation": {
     "jours_historique": 30,
     "jours_recherche_automatique": 2,
+    "jours_rattrapage_maximum": 150,
     "jours_futurs": 7,
     "jours_interface_par_defaut": 7,
-    "jours_interface_maximum": 90
+    "jours_interface_maximum": 365
   },
   "sources": {
     "pmu": {

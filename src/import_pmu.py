@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import logging
 import sqlite3
 import urllib.error
 import urllib.parse
@@ -16,7 +17,9 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from config import APP_CONFIG, DB_PATH
-from database import initialiser_base
+from database import connexion, initialiser_base
+
+JOURNAL = logging.getLogger(__name__)
 
 
 PMU_CONFIG = APP_CONFIG["sources"]["pmu"]
@@ -101,23 +104,107 @@ def _participants(course: dict[str, Any]) -> dict[str, Any]:
     return course
 
 
+def _programme_sans_echec(jour: date) -> list[dict[str, Any]]:
+    """Programme d'une date ; une erreur réseau n'arrête pas tout l'import."""
+    try:
+        return _programme(jour)
+    except Exception as erreur:  # noqa: BLE001 - réseau ou format inattendu
+        JOURNAL.warning("Programme PMU du %s ignoré : %s", jour, erreur)
+        return []
+
+
+def _participants_sans_echec(course: dict[str, Any]) -> dict[str, Any] | None:
+    """Partants d'une course ; la course est ignorée si la source échoue."""
+    try:
+        return _participants(course)
+    except Exception as erreur:  # noqa: BLE001 - réseau ou format inattendu
+        JOURNAL.warning(
+            "Partants PMU du %s R%sC%s ignorés : %s",
+            course["jour"],
+            course["reunion"],
+            course["course"],
+            erreur,
+        )
+        return None
+
+
 def telecharger_quintes(
     date_fin: date,
     jours: int,
     jours_futurs: int = 0,
 ) -> list[dict[str, Any]]:
-    """Télécharge l'historique récent et les prochains Quinté+ publiés."""
+    """Télécharge l'historique récent et les prochains Quinté+ publiés.
+
+    Une date ou une course que la source ne renvoie pas est ignorée au lieu
+    d'interrompre tout l'import. Comme elle reste sans résultat dans la base,
+    elle sera retentée par la synchronisation suivante (voir
+    ``jours_a_rattraper``).
+    """
     dates = [date_fin - timedelta(days=decalage) for decalage in range(jours)]
     dates.extend(
         date_fin + timedelta(days=decalage)
         for decalage in range(1, jours_futurs + 1)
     )
     with ThreadPoolExecutor(max_workers=TELECHARGEMENTS_PARALLELES) as pool:
-        programmes = list(pool.map(_programme, dates))
+        programmes = list(pool.map(_programme_sans_echec, dates))
     courses = [course for programme in programmes for course in programme]
     with ThreadPoolExecutor(max_workers=TELECHARGEMENTS_PARALLELES) as pool:
-        courses = list(pool.map(_participants, courses))
+        courses = [
+            course
+            for course in pool.map(_participants_sans_echec, courses)
+            if course is not None
+        ]
     return sorted(courses, key=lambda item: item["jour"])
+
+
+def jours_a_rattraper(
+    db_path: Path | str = DB_PATH,
+    date_fin: date | None = None,
+    minimum: int = int(SYNCHRONISATION_CONFIG["jours_recherche_automatique"]),
+    maximum: int = int(SYNCHRONISATION_CONFIG["jours_rattrapage_maximum"]),
+) -> int:
+    """Nombre de jours à revérifier pour ne laisser aucun trou dans la base.
+
+    On repart de la plus ancienne course passée encore sans résultat, ou à
+    défaut du lendemain de la dernière course terminée. Avant, la
+    synchronisation automatique ne regardait que les deux derniers jours :
+    si l'application restait fermée une semaine, les résultats de cette
+    semaine n'étaient jamais récupérés.
+    """
+    date_fin = date_fin or date.today()
+    requete = """
+        SELECT
+            (SELECT MIN(c.date_course) FROM courses c
+              WHERE c.date_course < :aujourdhui
+                AND NOT EXISTS (
+                    SELECT 1 FROM participations p
+                    WHERE p.course_id = c.id
+                      AND p.classement_final IS NOT NULL
+                )) AS premiere_sans_resultat,
+            (SELECT MAX(c.date_course) FROM courses c
+              WHERE EXISTS (
+                    SELECT 1 FROM participations p
+                    WHERE p.course_id = c.id
+                      AND p.classement_final IS NOT NULL
+                )) AS derniere_terminee
+    """
+    try:
+        with connexion(db_path) as conn:
+            ligne = conn.execute(
+                requete, {"aujourdhui": date_fin.isoformat()}
+            ).fetchone()
+    except sqlite3.DatabaseError:
+        return maximum
+    if ligne is None:
+        return maximum
+    if ligne["premiere_sans_resultat"]:
+        depart = date.fromisoformat(ligne["premiere_sans_resultat"])
+    elif ligne["derniere_terminee"]:
+        depart = date.fromisoformat(ligne["derniere_terminee"]) + timedelta(days=1)
+    else:
+        return maximum
+    jours = (date_fin - depart).days + 1
+    return max(minimum, min(maximum, jours))
 
 
 def _id_dimension(conn: sqlite3.Connection, table: str, nom: str) -> int:
@@ -591,6 +678,11 @@ def main() -> None:
     parser.add_argument("--date-fin", type=date.fromisoformat, default=date.today())
     parser.add_argument("--base", type=Path, default=DB_PATH)
     parser.add_argument(
+        "--rattraper",
+        action="store_true",
+        help="Remonte jusqu'à la plus ancienne course sans résultat (ignore --jours).",
+    )
+    parser.add_argument(
         "--remplacer",
         action="store_true",
         help="Supprime toutes les données existantes avant l'import.",
@@ -601,9 +693,15 @@ def main() -> None:
     if args.jours_futurs < 0:
         parser.error("--jours-futurs doit être supérieur ou égal à 0")
 
+    jours = (
+        jours_a_rattraper(args.base, args.date_fin)
+        if args.rattraper
+        else args.jours
+    )
+    print(f"Vérification de {jours} jours de programme PMU…")
     courses = telecharger_quintes(
         args.date_fin,
-        args.jours,
+        jours,
         jours_futurs=args.jours_futurs,
     )
     compteurs = importer_quintes(courses, args.base, remplacer=args.remplacer)
