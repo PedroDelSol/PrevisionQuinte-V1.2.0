@@ -37,7 +37,7 @@ si Visual Studio ne propose encore aucun interpréteur.
 ### Procédure
 
 1. Décompressez l'archive dans un dossier où vous avez les droits d'écriture.
-2. Ouvrez `PrevisionQuinte.sln` dans Visual Studio 2022.
+2. Ouvrez `PrevisionQuinteV1.2.sln` dans Visual Studio 2022.
 3. Dans **Affichage > Autres fenêtres > Environnements Python**, créez un
    environnement virtuel `.venv` pour le projet.
 4. Ouvrez **Affichage > Terminal**, puis installez les dépendances :
@@ -82,7 +82,7 @@ Cette commande réinitialise uniquement la base locale
 
 ```text
 PrevisionQuinte/
-├── PrevisionQuinte.sln          Solution Visual Studio 2022
+├── PrevisionQuinteV1.2.sln      Solution Visual Studio 2022
 ├── PrevisionQuinte.pyproj       Projet Python, démarrage par F5
 ├── app.py                       Interface Streamlit
 ├── .streamlit/config.toml       Thème natif de l'interface
