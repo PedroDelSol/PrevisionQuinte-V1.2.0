@@ -1,0 +1,17 @@
+{
+  "name": "huuhuu-cheval-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Appli Android HUUHUU CHEVAL : interface web + moteur Python embarqué (Pyodide), emballés par Capacitor.",
+  "scripts": {
+    "icones": "capacitor-assets generate --android --iconBackgroundColor '#1a0b2e' --splashBackgroundColor '#1a0b2e'"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.2.0"
+  }
+}

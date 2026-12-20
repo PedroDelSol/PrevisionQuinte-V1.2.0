@@ -1,0 +1,16 @@
+{
+  "appId": "fr.huuhuu.cheval",
+  "appName": "HUUHUU CHEVAL",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#1a0b2e"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "SplashScreen": {
+      "backgroundColor": "#1a0b2e"
+    }
+  }
+}

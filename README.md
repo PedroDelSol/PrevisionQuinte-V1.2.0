@@ -82,30 +82,24 @@ Cette commande réinitialise uniquement la base locale
 
 ## 2 bis. Appli mobile HUUHUU CHEVAL
 
-Le dossier `mobile/` contient une appli web installable (PWA) au look
-déjanté : écran d'accueil avec la mascotte, Top 5 / 7 / 8 avec fiche de
-chaque cheval, et contrôle Tiercé / Quarté+ / Quinté+ des courses terminées.
-Elle ne calcule rien elle-même : elle lit des fichiers JSON produits par le
-moteur Python (mêmes fonctions que l'interface Streamlit).
+L'appli Android autonome (moteur de calcul embarqué dans le téléphone, sans
+serveur) est décrite dans [`appli-android/README.md`](appli-android/README.md).
+Son interface est dans `mobile/static` : écran d'accueil avec la mascotte,
+Top 5 / 7 / 8 avec fiche de chaque cheval, contrôle Tiercé / Quarté+ /
+Quinté+ des courses terminées.
 
-Construire l'appli et ses données dans `site/` :
+Après chaque réentraînement, exporter le modèle et la base pour l'appli :
 
 ```powershell
-.\.venv\Scripts\python.exe -m mobile.exporter --sortie site
+.\.venv\Scripts\python.exe -m mobile.preparer_android --embarquer
 ```
 
-L'essayer sur le téléphone, connecté au même Wi-Fi que le PC :
+La même interface existe en version web, servie depuis le PC sur le Wi-Fi de
+la maison (pronostics calculés par le PC) :
 
 ```powershell
 .\.venv\Scripts\python.exe lancer_mobile.py
 ```
-
-puis ouvrir l'adresse `http://192.168.x.x:8000` affichée. Sur le réseau
-local (HTTP), le mode hors connexion et l'installation complète ne sont pas
-disponibles : Android ne les autorise qu'en HTTPS, ce que fournit la version
-en ligne. Une fois en ligne, Chrome sur Android propose « Installer
-l'application » : l'icône apparaît sur l'écran d'accueil, l'appli s'ouvre
-en plein écran et garde les derniers pronos sans réseau.
 
 ## 3. Organisation
 

@@ -112,6 +112,46 @@ def _partants(classement: pd.DataFrame) -> list[dict[str, Any]]:
     ]
 
 
+def courses_a_venir(
+    db_path: Path | str = DB_PATH,
+    a_partir_du: date | str | None = None,
+) -> list[dict[str, Any]]:
+    """Quinté+ à venir (sans résultat), sans calculer leur pronostic."""
+    courses = lister_courses_a_predire(db_path, a_partir_du=a_partir_du)
+    return [
+        {col: course.get(col) for col in COLONNES_COURSE}
+        for course in courses.to_dict("records")
+    ]
+
+
+def pronostic(
+    code_course: str,
+    db_path: Path | str = DB_PATH,
+    model_path: Path | str = MODEL_PATH,
+    infos: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Calcule (et archive) le pronostic d'une course, prêt pour l'appli."""
+    classement, resume = predire_course(
+        code_course=code_course,
+        db_path=db_path,
+        model_path=model_path,
+        enregistrer=True,
+    )
+    if infos is None:
+        infos = next(
+            (c for c in courses_a_venir(db_path, a_partir_du="1900-01-01")
+             if c["code_source"] == code_course),
+            {"code_source": code_course},
+        )
+    return {
+        "course": infos,
+        "quinte": resume["quinte"],
+        "complements": resume["complements"],
+        "modele_sans_cote": resume.get("modele_sans_cote", False),
+        "partants": _partants(classement),
+    }
+
+
 def exporter_predictions(
     dossier_donnees: Path,
     db_path: Path | str = DB_PATH,
@@ -119,35 +159,19 @@ def exporter_predictions(
     a_partir_du: date | str | None = None,
 ) -> list[dict[str, Any]]:
     """Écrit un fichier par course à venir et renvoie la liste des courses."""
-    courses = lister_courses_a_predire(db_path, a_partir_du=a_partir_du)
     resultat = []
-    for course in courses.to_dict("records"):
-        code = str(course["code_source"])
-        infos = {col: course.get(col) for col in COLONNES_COURSE}
+    for infos in courses_a_venir(db_path, a_partir_du):
+        code = str(infos["code_source"])
         try:
-            classement, resume = predire_course(
-                code_course=code,
-                db_path=db_path,
-                model_path=model_path,
-                enregistrer=True,
-            )
+            contenu = pronostic(code, db_path, model_path, infos=dict(infos))
         except (ValueError, KeyError) as erreur:
             infos["erreur"] = str(erreur)
             resultat.append(infos)
             continue
         fichier = nom_fichier(code)
-        _ecrire(
-            dossier_donnees / "pronostics" / fichier,
-            {
-                "course": infos,
-                "quinte": resume["quinte"],
-                "complements": resume["complements"],
-                "modele_sans_cote": resume.get("modele_sans_cote", False),
-                "partants": _partants(classement),
-            },
-        )
+        _ecrire(dossier_donnees / "pronostics" / fichier, contenu)
         infos["fichier"] = f"pronostics/{fichier}"
-        infos["quinte"] = resume["quinte"]
+        infos["quinte"] = contenu["quinte"]
         resultat.append(infos)
     return resultat
 

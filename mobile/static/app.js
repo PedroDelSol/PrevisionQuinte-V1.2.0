@@ -1,7 +1,9 @@
-/* HUUHUU CHEVAL : appli mobile (PWA).
+/* HUUHUU CHEVAL : appli mobile.
  *
- * Lit les fichiers JSON produits par `python -m mobile.exporter` dans
- * donnees/ et affiche trois écrans : Accueil, Top 5, Mes paris.
+ * Deux sources de données, mêmes écrans (Accueil, Top 5, Mes paris) :
+ * - appli Android : le moteur Python tourne dans le téléphone (moteur/,
+ *   Pyodide dans un Web Worker), avec sa base SQLite et la synchro PMU ;
+ * - version web : fichiers JSON produits par `python -m mobile.exporter`.
  * Tout le texte venu des données passe par textContent (jamais innerHTML).
  */
 (function () {
@@ -51,6 +53,130 @@
     return donnees;
   }
 
+  /* Version web : fichiers JSON déjà calculés. */
+  function sourceStatique() {
+    return {
+      embarque: false,
+      etat: () => lire('etat.json'),
+      courses: async () => (await lire('courses.json')).filter((c) => c.fichier),
+      pronostic: async (code) => {
+        const course = (await lire('courses.json')).find((c) => c.code_source === code);
+        return lire(course.fichier);
+      },
+      archives: () => lire('archives.json'),
+      bilan: () => lire('bilan.json'),
+    };
+  }
+
+  /* Canal vers le moteur : un Web Worker si possible, sinon la page elle-même
+   * (même code, l'interface se fige seulement pendant les calculs). */
+  function transportMoteur(surMessage) {
+    let envoyer = null;
+    let mode = null;
+    const enAttente = [];
+    function vider(fonction) {
+      envoyer = fonction;
+      enAttente.splice(0).forEach((message) => fonction(message));
+    }
+    async function passerDansLaPage() {
+      if (mode) return;
+      mode = 'page';
+      const { installer } = await import('./moteur/moteur.mjs');
+      vider(installer((message) => surMessage(message)));
+    }
+    if (new URLSearchParams(location.search).has('sansworker')) {
+      passerDansLaPage();
+      return (message) => (envoyer ? envoyer(message) : enAttente.push(message));
+    }
+    try {
+      const travailleur = new Worker('moteur/worker.mjs', { type: 'module' });
+      const delai = setTimeout(() => { if (!mode) { travailleur.terminate(); passerDansLaPage(); } }, 20000);
+      travailleur.addEventListener('message', (evenement) => {
+        if (evenement.data.type === 'worker-pret') {
+          if (mode) return;
+          mode = 'worker';
+          clearTimeout(delai);
+          vider((message) => travailleur.postMessage(message));
+          return;
+        }
+        surMessage(evenement.data);
+      });
+      travailleur.addEventListener('error', (evenement) => {
+        if (mode) return;
+        evenement.preventDefault();
+        clearTimeout(delai);
+        travailleur.terminate();
+        passerDansLaPage();
+      });
+    } catch (e) {
+      passerDansLaPage();
+    }
+    return (message) => (envoyer ? envoyer(message) : enAttente.push(message));
+  }
+
+  /* Appli Android : le moteur Python du projet, dans le téléphone. */
+  function sourceEmbarquee() {
+    const attentes = new Map();
+    let numero = 0;
+    async function surMessage(message) {
+      if (message.type === 'telecharger') {
+        // Le réseau passe par l'appli (HTTP natif d'Android), pas par Python.
+        let texte = null;
+        let echec = false;
+        try {
+          const reponse = await fetch(message.url, { headers: { Accept: 'application/json' } });
+          if (reponse.ok) texte = await reponse.text();
+          else echec = reponse.status !== 404;
+        } catch (e) { echec = true; }
+        envoyerMoteur({ type: 'telecharge', id: message.id, texte, echec });
+        return;
+      }
+      if (message.type === 'progression') { afficherProgression(message.texte); return; }
+      const attente = attentes.get(message.id);
+      if (!attente) return;
+      attentes.delete(message.id);
+      if (message.ok) attente.resoudre(message.resultat);
+      else attente.rejeter(new Error(message.erreur));
+    }
+    const envoyerMoteur = transportMoteur(surMessage);
+    function appeler(nom, ...args) {
+      return new Promise((resoudre, rejeter) => {
+        const id = ++numero;
+        attentes.set(id, { resoudre, rejeter });
+        envoyerMoteur({ type: 'appel', id, nom, args });
+      });
+    }
+    const prets = appeler('demarrer');
+    const memo = new Map();
+    async function memoriser(cle, fonction) {
+      if (!memo.has(cle)) memo.set(cle, fonction().catch((e) => { memo.delete(cle); throw e; }));
+      return memo.get(cle);
+    }
+    return {
+      embarque: true,
+      pret: prets,
+      etat: async () => { await prets; return appeler('etat'); },
+      courses: () => memoriser('courses', async () => { await prets; return appeler('courses'); }),
+      pronostic: (code) => memoriser('prono:' + code, async () => { await prets; return appeler('pronostic', code); }),
+      archives: () => memoriser('archives', async () => { await prets; return appeler('archives'); }),
+      bilan: () => memoriser('bilan', async () => { await prets; return appeler('bilan'); }),
+      synchroniser: async () => {
+        await prets;
+        const resultat = await appeler('synchroniser');
+        memo.clear();
+        return resultat;
+      },
+    };
+  }
+
+  const estAndroid = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const source = estAndroid || new URLSearchParams(location.search).has('embarque') ? sourceEmbarquee() : sourceStatique();
+
+  function afficherProgression(texte) {
+    const zone = document.getElementById('progression');
+    if (zone) zone.textContent = texte;
+  }
+
   const pct = (p) => (p === null || p === undefined ? '–' : Math.round(p * 100) + ' %');
   const cote = (c) => (c === null || c === undefined ? '–' : Number(c).toFixed(1).replace('.', ','));
   function heure(valeur) {
@@ -98,8 +224,8 @@
   /* ---------- Accueil ---------- */
 
   async function ecranAccueil() {
-    const [courses, etat] = await Promise.all([lire('courses.json'), lire('etat.json')]);
-    const prochaine = courses.find((c) => c.fichier);
+    const [courses, etat] = await Promise.all([source.courses(), source.etat()]);
+    const prochaine = courses[0];
     const bulle = h('div', { class: 'bulle' }, etatUi.fou ? 'HUUUHUUUHUUU !!' : BULLES[Math.floor(Math.random() * BULLES.length)]);
     const cheval = imgCheval(etatUi.fou ? 'cheval fou' : 'cheval', 'Le cheval mascotte, avec ses ailes roses');
 
@@ -131,7 +257,7 @@
         h('p', { class: 'details' }, 'Le programme n\'est pas encore publié. Le cheval va voir tes derniers paris en attendant.')), bouton);
     }
 
-    const autres = courses.filter((c) => c.fichier && c !== prochaine);
+    const autres = courses.filter((c) => c !== prochaine);
     if (autres.length) {
       blocs.push(h('h2', { class: 'section-titre' }, 'LES SUIVANTS'),
         h('div', { class: 'defile' }, autres.map((c) => h('a', {
@@ -139,8 +265,36 @@
         }, h('b', {}, c.hippodrome || 'Quinté+'), h('span', {}, jourCourt(c.date_course) + ' · ' + heure(c.heure_depart))))));
     }
 
-    blocs.push(h('p', { class: 'pied' }, 'Pronos calculés ' + ilYa(etat.genere_le) + '. Pour le fun, pas un conseil de pari.'));
+    if (source.embarque) {
+      blocs.push(blocSynchro(etat));
+    } else {
+      blocs.push(h('p', { class: 'pied' }, 'Pronos calculés ' + ilYa(etat.genere_le) + '. Pour le fun, pas un conseil de pari.'));
+    }
     afficher(...blocs);
+  }
+
+  function blocSynchro(etat) {
+    const statut = h('p', { class: 'pied', role: 'status' },
+      etat.derniere_synchro ? 'Dernière synchro PMU ' + ilYa(etat.derniere_synchro) + '.' : 'Jamais synchronisé avec le PMU.',
+      ' Dernière arrivée connue : ' + (etat.derniere_arrivee ? jourCourt(etat.derniere_arrivee) : '–'));
+    const bouton = h('button', {
+      class: 'petit-bouton', type: 'button',
+      onclick: async () => {
+        bouton.disabled = true;
+        bouton.textContent = 'Le cheval galope au PMU…';
+        try {
+          const r = await source.synchroniser();
+          statut.textContent = 'Synchro faite : ' + r.courses + ' course(s), ' + r.participations + ' partants mis à jour.';
+          setTimeout(router, 1200);
+        } catch (e) {
+          statut.textContent = 'Le PMU ne répond pas. Vérifie ta connexion ; tes données restent là.';
+          bouton.disabled = false;
+          bouton.textContent = 'Réessayer la synchro PMU';
+        }
+      },
+    }, 'Synchroniser avec le PMU');
+    return h('div', { class: 'actions', style: 'flex-direction: column' }, bouton, statut,
+      h('p', { class: 'pied', style: 'margin-top: 0' }, 'Calculs faits dans ton téléphone. Pour le fun, pas un conseil de pari.'));
   }
 
   function carteCourse(c) {
@@ -163,14 +317,19 @@
   /* ---------- Top 5 ---------- */
 
   async function ecranTop(code) {
-    const courses = await lire('courses.json');
-    const disponibles = courses.filter((c) => c.fichier);
+    const disponibles = await source.courses();
     if (!disponibles.length) {
       afficher(titre('TOP 5 DU CHEVAL', 'Aucun Quinté+ à venir'), vide('Pas de course à pronostiquer pour l\'instant. Reviens demain !'));
       return;
     }
     const course = disponibles.find((c) => c.code_source === code) || disponibles[0];
-    const prono = await lire(course.fichier);
+    if (source.embarque) {
+      afficher(titre('TOP 5 DU CHEVAL', course.hippodrome || ''),
+        h('div', { class: 'scene' }, imgCheval('cheval fou', 'Le cheval réfléchit très fort'),
+          h('div', { class: 'bulle' }, 'Je calcule… HUUUHUUU !')),
+        h('p', { class: 'note', role: 'status' }, 'Le moteur tourne dans ton téléphone, ça prend quelques secondes.'));
+    }
+    const prono = await source.pronostic(course.code_source);
     const liste = h('div', { class: 'liste' });
 
     function dessinerListe() {
@@ -262,7 +421,7 @@
   /* ---------- Mes paris ---------- */
 
   async function ecranParis(code) {
-    const [archives, bilan] = await Promise.all([lire('archives.json'), lire('bilan.json')]);
+    const [archives, bilan] = await Promise.all([source.archives(), source.bilan()]);
     const blocs = [titre('MES PARIS', 'Le cheval vérifie ses pronos tout seul')];
     if (!archives.length) {
       afficher(...blocs, vide('Aucune course terminée avec un prono du cheval pour l\'instant.'));
@@ -326,6 +485,8 @@
 
   /* ---------- Navigation ---------- */
 
+  let moteurPret = false;
+
   async function router() {
     const [, page, code] = (location.hash || '#/accueil').split('/');
     const nom = ['accueil', 'top', 'paris'].includes(page) ? page : 'accueil';
@@ -334,6 +495,13 @@
       else a.removeAttribute('aria-current');
     });
     try {
+      if (source.embarque && !moteurPret) {
+        afficher(h('div', { class: 'scene', style: 'margin-top: 12vh' }, imgCheval('cheval fou', 'Le cheval se réveille'),
+          h('div', { class: 'bulle' }, 'Je me réveille…')),
+        h('p', { class: 'note', id: 'progression', role: 'status' }, 'Démarrage du moteur…'));
+        await source.pret;
+        moteurPret = true;
+      }
       if (nom === 'top') await ecranTop(code ? decodeURIComponent(code) : null);
       else if (nom === 'paris') await ecranParis(code ? decodeURIComponent(code) : null);
       else await ecranAccueil();
@@ -345,16 +513,38 @@
 
   function majBandeau() {
     bandeau.hidden = navigator.onLine;
-    bandeau.textContent = 'Hors connexion : le cheval te montre ses derniers pronos.';
+    bandeau.textContent = source.embarque
+      ? 'Hors connexion : le cheval calcule quand même, la synchro PMU attendra.'
+      : 'Hors connexion : le cheval te montre ses derniers pronos.';
+  }
+
+  /* Appli Android : synchro PMU automatique au lancement si la dernière a
+   * plus de 6 heures (comme le bouton, mais sans rien bloquer). */
+  async function synchroAutomatique() {
+    if (!source.embarque || !navigator.onLine) return;
+    try {
+      const etat = await source.etat();
+      const age = etat.derniere_synchro ? Date.now() - new Date(etat.derniere_synchro).getTime() : Infinity;
+      if (age < 6 * 3600 * 1000) return;
+      bandeau.hidden = false;
+      bandeau.textContent = 'Le cheval galope chercher les nouvelles courses au PMU…';
+      await source.synchroniser();
+      bandeau.textContent = 'Synchro PMU faite !';
+      setTimeout(() => { bandeau.hidden = true; }, 2500);
+      if (!location.hash.startsWith('#/top/')) router();
+    } catch (e) {
+      bandeau.textContent = 'Synchro PMU impossible pour l\'instant : tes données restent là.';
+      setTimeout(() => { bandeau.hidden = navigator.onLine; }, 4000);
+    }
   }
 
   window.addEventListener('hashchange', () => { etatUi.ouvert = null; router(); });
   window.addEventListener('online', majBandeau);
   window.addEventListener('offline', majBandeau);
   majBandeau();
-  router();
+  router().then(() => { if (source.embarque) source.pret.then(synchroAutomatique); });
 
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  if (!source.embarque && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service worker :', e));
   }
 })();
