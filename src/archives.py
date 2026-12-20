@@ -32,6 +32,7 @@ def lister_courses_archivees(
         JOIN courses c ON c.id = pr.course_id
         JOIN hippodromes h ON h.id = c.hippodrome_id
         LEFT JOIN participations p ON p.course_id = c.id
+        WHERE c.est_quinte = 1
         GROUP BY c.id
         ORDER BY c.date_course DESC, c.heure_depart DESC, c.code_source DESC
     """
@@ -65,6 +66,7 @@ def lister_courses_sans_archive(
         JOIN hippodromes h ON h.id = c.hippodrome_id
         JOIN participations p ON p.course_id = c.id
         WHERE c.date_course <= ?
+          AND c.est_quinte = 1
           AND NOT EXISTS (
               SELECT 1 FROM predictions pr WHERE pr.course_id = c.id
           )

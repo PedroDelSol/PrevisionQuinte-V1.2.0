@@ -519,6 +519,87 @@ def _definitions(configuration: Mapping[str, Any]) -> dict[str, dict[str, str]]:
             "Décrit les conditions atmosphériques attendues.",
         )
 
+    jours_recents = int(
+        configuration["historique"].get("jours_forme_jockey_entraineur", 60)
+    )
+    nouvelles = {
+        "taux_top5_jockey_recent": (
+            "Jockey / entraîneur",
+            f"Top 5 jockey récents ({jours_recents} j)",
+            f"Σ Top 5 du jockey / Σ montes sur les {jours_recents} jours précédents",
+            "Forme du moment du jockey ou driver, jours strictement antérieurs.",
+        ),
+        "nb_jockey_recent": (
+            "Jockey / entraîneur",
+            f"Montes récentes du jockey ({jours_recents} j)",
+            f"nombre de montes terminées sur les {jours_recents} jours précédents",
+            "Effectif qui fiabilise le taux récent du jockey.",
+        ),
+        "taux_top5_entraineur_recent": (
+            "Jockey / entraîneur",
+            f"Top 5 entraîneur récents ({jours_recents} j)",
+            f"Σ Top 5 de l'entraîneur / Σ partants sur les {jours_recents} jours précédents",
+            "Forme du moment de l'écurie.",
+        ),
+        "nb_entraineur_recent": (
+            "Jockey / entraîneur",
+            f"Partants récents de l'entraîneur ({jours_recents} j)",
+            f"nombre de partants terminés sur les {jours_recents} jours précédents",
+            "Effectif qui fiabilise le taux récent de l'entraîneur.",
+        ),
+        "taux_top5_corde_hippodrome_avant": (
+            "Départ",
+            "Top 5 selon la corde",
+            "Top 5 / partants antérieurs du même hippodrome, discipline, "
+            "tranche de 200 m et tiers de corde (intérieur, milieu, extérieur)",
+            "Avantage ou handicap historique de la place au départ sur ce parcours.",
+        ),
+        "nb_corde_hippodrome_avant": (
+            "Départ",
+            "Partants comparables selon la corde",
+            "nombre de partants antérieurs dans le même contexte de corde",
+            "Effectif qui fiabilise le taux selon la corde.",
+        ),
+        "deferre_4": (
+            "Équipement",
+            "Déferré des quatre pieds (D4)",
+            "1 si déferré antérieurs et postérieurs, sinon 0",
+            "Au trot, le D4 est souvent un signe d'objectif.",
+        ),
+        "premier_deferre_4": (
+            "Équipement",
+            "Premier D4",
+            "1 si D4 aujourd'hui et pas à la sortie précédente (vide sans sortie connue)",
+            "Changement de ferrure annonçant souvent une course visée.",
+        ),
+        "premieres_oeilleres": (
+            "Équipement",
+            "Premières œillères",
+            "1 si œillères aujourd'hui et pas à la sortie précédente (vide sans sortie connue)",
+            "Changement d'équipement pour corriger le comportement.",
+        ),
+        "variation_valeur_handicap": (
+            "Poids et handicap",
+            "Variation de valeur handicap",
+            "valeur handicap actuelle − valeur à la sortie précédente",
+            "Positif : le handicapeur a remonté le cheval ; négatif : il l'a baissé.",
+        ),
+    }
+    nouvelles["est_quinte"] = (
+        "Course",
+        "Course Quinté+",
+        "1 si la course support du Quinté+, 0 pour les autres courses importées",
+        "Les Quinté+ sont des handicaps à gros pelotons, plus ouverts que la moyenne.",
+    )
+    for feature, (categorie, nom, formule, interpretation) in nouvelles.items():
+        definitions[feature] = _definition(
+            categorie,
+            nom,
+            formule,
+            "Historique SQLite et PMU · informations antérieures au départ",
+            interpretation,
+        )
+
     definitions["taux_donnees_disponibles"] = _definition(
         "Qualité",
         "Couverture des données",

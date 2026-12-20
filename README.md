@@ -111,6 +111,7 @@ PrevisionQuinte/
 │   ├── features.py
 │   ├── scoring.py              Score secondaire, optimisation et backtest
 │   ├── paris.py                Contrôle Tiercé / Quarté+ / Quinté+
+│   ├── evaluation_variables.py Apport de chaque groupe de variables
 │   ├── vue_paris.py            Affichage du contrôle des paris
 │   ├── explications.py          Catalogue dynamique des formules
 │   ├── entrainement.py
@@ -205,6 +206,22 @@ L'application fait aussi ce rattrapage automatiquement à la première
 synchronisation après son démarrage (dans la limite de
 `jours_rattrapage_maximum`, 150 jours par défaut), puis revérifie les deux
 derniers jours au plus une fois par quart d'heure.
+
+Par défaut (`perimetre_import` = `"toutes"` dans `application_config.json`),
+l'import récupère **toutes les courses françaises** du programme PMU, et pas
+seulement les Quinté+. Le modèle apprend ainsi l'historique complet des
+chevaux, jockeys et entraîneurs. Les pronostics, les archives et les
+backtests ne portent que sur les Quinté+ (colonne `est_quinte`). Les réponses
+brutes ne sont archivées que pour les Quinté+, sinon la base grossirait de
+plusieurs centaines de Mo.
+
+Premier remplissage conseillé (environ 40 courses par jour, à lancer une fois,
+cela peut prendre une demi-heure) :
+
+```powershell
+.\.venv\Scripts\python.exe -m src.import_pmu --toutes-courses --jours 150 --jours-futurs 7
+.\.venv\Scripts\python.exe -m src.entrainement
+```
 
 Importer manuellement des CSV :
 
@@ -330,6 +347,18 @@ des probabilités de victoire vaut 100 % et celle des Top 5 vaut 5. La vue
 La vue **Modèle** affiche une validation glissante : le ranker est réentraîné
 et testé sur plusieurs périodes successives, et comparé au classement par la
 cote seule sur les mêmes courses.
+
+### Mesurer l'apport d'un groupe de variables
+
+```powershell
+.\.venv\Scripts\python.exe -m src.evaluation_variables
+```
+
+Le script compare, en validation glissante moyennée sur trois graines, le
+ranker avec les variables de base, avec chaque groupe ajouté en V1.3
+(`NOUVELLES_FEATURES` dans `src/features.py`) et avec toutes les variables,
+puis le classement par la cote seule. Un écart inférieur à deux fois sa
+marge (±) n'est pas significatif.
 
 ## 8. Limites et prochaines améliorations
 

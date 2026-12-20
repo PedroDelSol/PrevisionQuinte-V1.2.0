@@ -386,8 +386,13 @@ def validation_glissante(
             categorielles,
             numeriques,
         )
-        modele = evaluer_backtest(test, scores_test, coefficients_ranker)
-        marche = evaluer_backtest(test, scores_test, coefficients_marche)
+        masque = test["est_quinte"].eq(1).to_numpy()
+        if not masque.any():
+            continue
+        test_quinte = test.loc[masque]
+        scores_quinte = np.asarray(scores_test)[masque]
+        modele = evaluer_backtest(test_quinte, scores_quinte, coefficients_ranker)
+        marche = evaluer_backtest(test_quinte, scores_quinte, coefficients_marche)
         resultats["Modèle"].append(modele)
         resultats["Marché seul"].append(marche)
         plis.append(
@@ -417,7 +422,15 @@ def validation_glissante(
                 for horizon in ("5", "7", "8")
             },
         }
-    return {"plis": plis, "synthese": synthese}
+    details = {
+        methode: {
+            str(course["course_id"]): int(course["top5"])
+            for resultat in liste
+            for course in resultat.get("courses", [])
+        }
+        for methode, liste in resultats.items()
+    }
+    return {"plis": plis, "synthese": synthese, "details_top5": details}
 
 
 def entrainer_modele(
@@ -538,18 +551,34 @@ def entrainer_modele(
         colonnes_numeriques,
     )
 
+    # Le modèle apprend sur toutes les courses importées, mais les coefficients
+    # et les backtests ne portent que sur les Quinté+, seules courses
+    # pronostiquées par l'application.
+    masque_optimisation = optimisation["est_quinte"].eq(1).to_numpy()
+    masque_test = test["est_quinte"].eq(1).to_numpy()
+    if not masque_optimisation.any() or not masque_test.any():
+        raise ValueError(
+            "Les périodes d'optimisation et de test doivent contenir des Quinté+."
+        )
+    optimisation_quinte = optimisation.loc[masque_optimisation]
+    test_quinte = test.loc[masque_test]
+    scores_ranker_optimisation_quinte = np.asarray(scores_ranker_optimisation)[
+        masque_optimisation
+    ]
+    scores_ranker_test_quinte = np.asarray(scores_ranker_test)[masque_test]
+
     coefficients_optimises, rapport_optimisation = optimiser_coefficients(
-        optimisation,
-        scores_ranker_optimisation,
+        optimisation_quinte,
+        scores_ranker_optimisation_quinte,
     )
     backtest_optimisation = evaluer_backtest(
-        optimisation,
-        scores_ranker_optimisation,
+        optimisation_quinte,
+        scores_ranker_optimisation_quinte,
         coefficients_optimises,
     )
     backtest_test = evaluer_backtest(
-        test,
-        scores_ranker_test,
+        test_quinte,
+        scores_ranker_test_quinte,
         coefficients_optimises,
     )
     coefficients_ranker = {nom: 0.0 for nom in COMPOSANTES_SCORE}
@@ -557,18 +586,18 @@ def entrainer_modele(
     coefficients_marche = {nom: 0.0 for nom in COMPOSANTES_SCORE}
     coefficients_marche["marche"] = 1.0
     backtest_ranker_seul = evaluer_backtest(
-        test,
-        scores_ranker_test,
+        test_quinte,
+        scores_ranker_test_quinte,
         coefficients_ranker,
     )
     backtest_coefficients_defaut = evaluer_backtest(
-        test,
-        scores_ranker_test,
+        test_quinte,
+        scores_ranker_test_quinte,
         coefficients_par_defaut(),
     )
     backtest_marche_seul = evaluer_backtest(
-        test,
-        scores_ranker_test,
+        test_quinte,
+        scores_ranker_test_quinte,
         coefficients_marche,
     )
 
@@ -579,8 +608,8 @@ def entrainer_modele(
         colonnes,
     )
     backtest_sans_cote = evaluer_backtest(
-        test,
-        scores_ranker_test_sans_cote,
+        test_quinte,
+        scores_ranker_test_sans_cote[masque_test],
         coefficients_ranker,
     )
     validation = (
@@ -603,6 +632,8 @@ def entrainer_modele(
         "lignes_apprentissage": int(len(apprentissage)),
         "lignes_optimisation": int(len(optimisation)),
         "lignes_test": int(len(test)),
+        "courses_quinte_test": int(test_quinte["course_id"].nunique()),
+        "courses_apprentissage": int(apprentissage["course_id"].nunique()),
         "accuracy": scores_top5["accuracy"],
         "precision": scores_top5["precision"],
         "recall": scores_top5["recall"],
