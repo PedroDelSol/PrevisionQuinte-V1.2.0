@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Cheval cartoon hilare de PrevisionQuinte">
+  <title>HUUHUU CHEVAL</title>
+  <defs>
+    <linearGradient id="robe" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b8743a"/>
+      <stop offset="1" stop-color="#8a4f22"/>
+    </linearGradient>
+    <linearGradient id="bave" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eaf6ff"/>
+      <stop offset="1" stop-color="#a9d4f2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Cou -->
+  <path d="M215 250 C 235 300 250 350 262 400 L 372 400 C 352 330 322 262 292 212 Z"
+        fill="url(#robe)" stroke="#3b200c" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- Crinière en bataille -->
+  <g fill="#4a2a12" stroke="#2a1606" stroke-width="4" stroke-linejoin="round">
+    <path d="M262 120 l26 -22 l-4 28 l30 -14 l-12 28 l34 -6 l-22 24 l34 6 l-30 18 l30 14 l-34 8 l24 22 l-34 -2 l16 28 l-32 -12 l6 30 l-24 -22 l-16 -60 Z"/>
+    <path d="M222 112 l8 -30 l12 24 l14 -28 l6 30 l18 -18 l-6 34 Z"/>
+  </g>
+
+  <!-- Tête allongée -->
+  <path d="M120 200 C 110 150 150 110 205 108 C 262 106 292 150 292 196 C 292 236 262 262 222 262 C 190 262 170 250 150 246 Z"
+        fill="url(#robe)" stroke="#3b200c" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- Oreilles (une droite, une pliée) -->
+  <path d="M238 118 C 236 86 246 58 262 40 C 272 66 270 96 258 122 Z"
+        fill="#9a5a28" stroke="#3b200c" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M248 112 C 250 92 255 74 261 60" fill="none" stroke="#e2a978" stroke-width="5" stroke-linecap="round"/>
+  <path d="M196 116 C 182 96 160 88 134 92 C 150 108 168 122 190 128 Z"
+        fill="#9a5a28" stroke="#3b200c" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- Museau tombant -->
+  <path d="M160 196 C 120 192 66 204 52 236 C 40 264 62 292 100 294 C 140 296 176 280 192 256 C 204 236 192 200 160 196 Z"
+        fill="#cf9461" stroke="#3b200c" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Naseaux -->
+  <ellipse cx="78" cy="238" rx="11" ry="15" fill="#3b200c" transform="rotate(-20 78 238)"/>
+  <ellipse cx="114" cy="226" rx="9" ry="13" fill="#3b200c" transform="rotate(-10 114 226)"/>
+
+  <!-- Lèvre et grandes dents de travers -->
+  <path d="M60 276 C 96 290 150 286 186 262" fill="none" stroke="#3b200c" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#fffbe9" stroke="#3b200c" stroke-width="4" stroke-linejoin="round">
+    <path d="M82 282 l24 2 l-2 34 c-8 4 -18 2 -22 -2 Z"/>
+    <path d="M108 284 l22 -2 l4 30 c-8 6 -18 6 -24 2 Z"/>
+    <path d="M134 280 l18 -6 l6 22 c-6 6 -14 6 -20 4 Z"/>
+  </g>
+
+  <!-- Bave qui coule -->
+  <g fill="url(#bave)" stroke="#6fa9d1" stroke-width="3" stroke-linejoin="round">
+    <path d="M94 314 c4 18 -6 30 0 44 c4 10 16 8 16 -2 c0 -14 -10 -22 -8 -42 Z"/>
+    <path d="M140 306 c2 14 -4 22 0 32 c4 8 12 6 12 -2 c0 -10 -6 -16 -4 -30 Z"/>
+    <path d="M62 280 c-6 12 -14 18 -10 28 c4 8 14 4 12 -4 c-2 -8 2 -14 4 -22 Z"/>
+  </g>
+  <circle cx="104" cy="372" r="5" fill="#cfe8fa" stroke="#6fa9d1" stroke-width="2"/>
+
+  <!-- Yeux exorbités qui louchent -->
+  <g stroke="#3b200c" stroke-width="5">
+    <ellipse cx="186" cy="160" rx="30" ry="34" fill="#ffffff"/>
+    <ellipse cx="240" cy="152" rx="27" ry="31" fill="#ffffff"/>
+  </g>
+  <circle cx="176" cy="172" r="7" fill="#1b0f05"/>
+  <circle cx="252" cy="140" r="6" fill="#1b0f05"/>
+  <circle cx="174" cy="169" r="2" fill="#ffffff"/>
+  <circle cx="250" cy="138" r="2" fill="#ffffff"/>
+  <!-- Paupières lourdes -->
+  <path d="M154 150 C 166 122 206 120 216 146 C 196 138 174 140 154 150 Z" fill="#8a4f22" stroke="#3b200c" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M213 140 C 222 116 258 114 267 138 C 250 132 230 132 213 140 Z" fill="#8a4f22" stroke="#3b200c" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Mouches qui tournent -->
+  <g fill="#1b0f05">
+    <circle cx="300" cy="78" r="6"/><circle cx="330" cy="112" r="5"/><circle cx="120" cy="96" r="5"/>
+  </g>
+  <g fill="#d9ecf7" stroke="#1b0f05" stroke-width="1.5" opacity=".9">
+    <ellipse cx="296" cy="70" rx="5" ry="3" transform="rotate(-30 296 70)"/>
+    <ellipse cx="305" cy="70" rx="5" ry="3" transform="rotate(30 305 70)"/>
+    <ellipse cx="326" cy="105" rx="4" ry="2.5" transform="rotate(-30 326 105)"/>
+    <ellipse cx="334" cy="105" rx="4" ry="2.5" transform="rotate(30 334 105)"/>
+    <ellipse cx="116" cy="89" rx="4" ry="2.5" transform="rotate(-30 116 89)"/>
+    <ellipse cx="124" cy="89" rx="4" ry="2.5" transform="rotate(30 124 89)"/>
+  </g>
+  <g fill="none" stroke="#1b0f05" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round" opacity=".7">
+    <path d="M284 86 C 262 100 270 126 300 124 C 318 122 322 104 316 96"/>
+    <path d="M108 104 C 90 116 96 138 120 132"/>
+  </g>
+</svg>

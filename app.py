@@ -27,7 +27,12 @@ from src.scoring import (
     LIBELLES_COMPOSANTES,
     coefficients_par_defaut,
 )
-from src.ui import afficher_entete, afficher_statut, injecter_style
+from src.ui import (
+    ICONE_APPLICATION,
+    afficher_entete,
+    afficher_statut,
+    injecter_style,
+)
 from src.vue_archives import afficher_archives
 from src.vues import (
     afficher_donnees,
@@ -39,7 +44,7 @@ from src.vues import (
 
 st.set_page_config(
     page_title="HUUHUUHUUUUU CHEVAL !!",
-    page_icon="🏇",
+    page_icon=str(ICONE_APPLICATION) if ICONE_APPLICATION.exists() else "🏇",
     layout="wide",
     initial_sidebar_state="expanded",
 )

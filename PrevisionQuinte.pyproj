@@ -46,12 +46,18 @@
     <Compile Include="src\vue_archives.py" />
     <Compile Include="src\vue_calculs.py" />
     <Compile Include="src\vues.py" />
+    <Compile Include="src\paris.py" />
+    <Compile Include="src\vue_paris.py" />
+    <Compile Include="src\evaluation_variables.py" />
     <Compile Include="tests\test_pipeline.py" />
+    <Compile Include="tests\test_paris.py" />
   </ItemGroup>
   <ItemGroup>
     <Content Include=".gitignore" />
     <Content Include=".streamlit\config.toml" />
     <Content Include="README.md" />
+    <Content Include="assets\cheval.svg" />
+    <Content Include="assets\cheval_icone.png" />
     <Content Include="requirements.txt" />
     <Content Include="application_config.json" />
     <Content Include="model_config.json" />
@@ -64,6 +70,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include=".streamlit\" />
+    <Folder Include="assets\" />
     <Folder Include="data\" />
     <Folder Include="models\" />
     <Folder Include="src\" />

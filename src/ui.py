@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import base64
+from functools import lru_cache
 from html import escape
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -125,6 +128,26 @@ p { line-height: 1.62; }
     margin: 0;
     color: #b7c5d8;
     font-size: clamp(.98rem, 1.6vw, 1.15rem);
+}
+.pq-hero-mascotte {
+    position: absolute;
+    z-index: 1;
+    right: clamp(.5rem, 3vw, 2.5rem);
+    bottom: -.4rem;
+    width: clamp(9rem, 20vw, 15.5rem);
+    height: auto;
+    filter: drop-shadow(0 14px 26px rgba(0, 0, 0, .35));
+    transform-origin: 70% 100%;
+    animation: pq-hennir 4.5s ease-in-out infinite;
+    pointer-events: none;
+}
+@keyframes pq-hennir {
+    0%, 100% { transform: rotate(0deg); }
+    45% { transform: rotate(-3deg); }
+    55% { transform: rotate(2deg); }
+}
+@media (min-width: 901px) {
+    .pq-hero { padding-right: clamp(12rem, 22vw, 18rem); }
 }
 .pq-hero-meta {
     position: relative;
@@ -348,7 +371,13 @@ hr { border-color: var(--pq-border) !important; }
     .pq-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .stTabs [data-baseweb="tab"] { padding: .5rem .65rem; font-size: .8rem; }
 }
+@media (max-width: 900px) {
+    .pq-hero-mascotte { opacity: .9; width: 8.5rem; bottom: auto; top: .6rem; }
+    .pq-hero h1, .pq-hero p { padding-right: 6.5rem; }
+}
 @media (max-width: 560px) {
+    .pq-hero-mascotte { width: 6rem; }
+    .pq-hero h1, .pq-hero p { padding-right: 4.5rem; }
     .pq-card-grid { grid-template-columns: 1fr; }
     .pq-hero-meta { display: none; }
     .pq-hero h1 { font-size: 2.35rem; }
@@ -368,11 +397,33 @@ def injecter_style() -> None:
     st.markdown(CSS_PREMIUM, unsafe_allow_html=True)
 
 
+DOSSIER_ASSETS = Path(__file__).resolve().parent.parent / "assets"
+ICONE_APPLICATION = DOSSIER_ASSETS / "cheval_icone.png"
+
+
+@lru_cache(maxsize=1)
+def _mascotte_data_uri() -> str:
+    """Cheval cartoon de l'en-tête, intégré en data URI (aucun fichier servi)."""
+    chemin = DOSSIER_ASSETS / "cheval.svg"
+    if not chemin.exists():
+        return ""
+    contenu = base64.b64encode(chemin.read_bytes()).decode("ascii")
+    return f"data:image/svg+xml;base64,{contenu}"
+
+
 def afficher_entete(
 ) -> None:
+    mascotte = _mascotte_data_uri()
+    image = (
+        f'<img class="pq-hero-mascotte" src="{mascotte}" '
+        'alt="Cheval cartoon hilare, yeux qui louchent et bave aux lèvres">'
+        if mascotte
+        else ""
+    )
     st.markdown(
         """
         <section class="pq-hero">
+          __MASCOTTE__
           <div class="pq-kicker">
             <span class="pq-kicker-dot"></span>
             Données hippiques qui pique
@@ -383,13 +434,13 @@ def afficher_entete(
             l'historique des partants, le marché et la météo ECMWF.
           </p>
           <div class="pq-hero-meta">
-            '<span class="pq-pill">PMU dynamique</span>
+            <span class="pq-pill">PMU dynamique</span>
             <span class="pq-pill">ECMWF IFS</span>
             <span class="pq-pill">CatBoost · Top 5 + Victoire</span>
             <span class="pq-pill">Historique anti-fuite</span>
           </div>
         </section>
-        """,
+        """.replace("__MASCOTTE__", image),
         unsafe_allow_html=True,
     )
 
