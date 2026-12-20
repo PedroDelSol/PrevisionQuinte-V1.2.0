@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS courses (
     type_piste TEXT,
     categorie TEXT,
     conditions TEXT,
+    est_quinte INTEGER NOT NULL DEFAULT 1,
     FOREIGN KEY (hippodrome_id) REFERENCES hippodromes(id)
 );
 

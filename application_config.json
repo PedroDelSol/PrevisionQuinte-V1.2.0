@@ -14,6 +14,8 @@
       "specialisation": "INTERNET",
       "code_pays": "FRA",
       "type_pari_quinte": "E_QUINTE_PLUS",
+      "perimetre_import": "toutes",
+      "archiver_reponses_toutes_courses": false,
       "delai_requete_secondes": 30,
       "telechargements_paralleles": 4,
       "user_agent": "Mozilla/5.0 (PrevisionQuinte; import local)"

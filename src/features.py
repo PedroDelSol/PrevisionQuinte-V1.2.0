@@ -123,6 +123,7 @@ NUMERIC_COLUMNS = [
     "premier_deferre_4",
     "premieres_oeilleres",
     "variation_valeur_handicap",
+    "est_quinte",
 ]
 
 # Groupes de variables ajoutés en V1.3, évalués un par un face aux cotes par
@@ -184,6 +185,7 @@ def charger_participations(db_path: Path | str = DB_PATH) -> pd.DataFrame:
             c.corde,
             c.type_piste,
             c.categorie AS categorie_course,
+            c.est_quinte,
             ch.id AS cheval_id,
             ch.nom AS nom_cheval,
             ch.sexe,
@@ -248,13 +250,16 @@ def _rolling_avant(
     colonne: str,
     fonction: str,
 ) -> pd.Series:
-    groupes = donnees.groupby("cheval_id", sort=False)[colonne]
-
-    def calcul(serie: pd.Series) -> pd.Series:
-        historique = serie.shift(1).rolling(NB_COURSES_RECENTES, min_periods=1)
-        return getattr(historique, fonction)()
-
-    return groupes.transform(calcul)
+    # Version vectorisée (rolling groupé de pandas) : même résultat que
+    # serie.shift(1).rolling(...) cheval par cheval, mais beaucoup plus rapide
+    # quand toutes les courses PMU sont importées.
+    cheval = donnees["cheval_id"]
+    decale = donnees.groupby(cheval, sort=False)[colonne].shift(1)
+    historique = decale.groupby(cheval, sort=False).rolling(
+        NB_COURSES_RECENTES, min_periods=1
+    )
+    resultat = getattr(historique, fonction)()
+    return resultat.reset_index(level=0, drop=True).reindex(donnees.index)
 
 
 def _statistiques_entite_avant_course(
@@ -297,95 +302,68 @@ def _statistiques_entite_avant_course(
 
 def _tendance_rolling_avant(serie: pd.Series) -> pd.Series:
     """Mesure une amélioration des rangs sur les sorties antérieures."""
-    def tendance(valeurs: pd.Series) -> float:
-        propres = valeurs.dropna().to_numpy(dtype=float)
-        if len(propres) < 2:
+    def tendance(valeurs: np.ndarray) -> float:
+        propres = valeurs[np.isfinite(valeurs)]
+        nombre = len(propres)
+        if nombre < 2:
             return np.nan
-        return float(-np.polyfit(np.arange(len(propres)), propres, 1)[0])
+        # Pente des moindres carrés, comme np.polyfit(x, y, 1)[0], en
+        # forme fermée (bien plus rapide sur des dizaines de milliers de lignes).
+        x = np.arange(nombre, dtype=float)
+        x -= x.mean()
+        return float(-(x @ (propres - propres.mean())) / (x @ x))
 
     return serie.shift(1).rolling(
         NB_COURSES_RECENTES,
         min_periods=2,
-    ).apply(tendance, raw=False)
+    ).apply(tendance, raw=True)
 
 
 def _forme_ponderee_avant(
     donnees: pd.DataFrame,
 ) -> tuple[pd.Series, pd.Series]:
-    """Pondère les sorties antérieures selon leur ancienneté réelle."""
-    performance = pd.Series(np.nan, index=donnees.index, dtype=float)
-    classement = pd.Series(np.nan, index=donnees.index, dtype=float)
+    """Pondère les sorties antérieures selon leur ancienneté réelle.
+
+    Moyenne des NB_COURSES_RECENTES sorties précédentes du cheval, pondérée
+    par exp(-jours / decroissance). Calcul vectorisé par décalage (une passe
+    par sortie antérieure) au lieu d'une boucle ligne à ligne.
+    """
     decroissance = float(
         MODEL_CONFIG["historique"].get("decroissance_forme_jours", 60)
     )
-    for _, groupe in donnees.groupby("cheval_id", sort=False):
-        dates = groupe["date_course"].to_numpy(dtype="datetime64[ns]")
-        performances = groupe["performance_normalisee"].to_numpy(dtype=float)
-        rangs = groupe["rang_observe"].to_numpy(dtype=float)
-        for position, index in enumerate(groupe.index):
-            debut = max(0, position - NB_COURSES_RECENTES)
-            historiques = np.arange(debut, position)
-            if not len(historiques):
-                continue
-            jours = (
-                dates[position] - dates[historiques]
-            ) / np.timedelta64(1, "D")
-            poids = np.exp(-np.maximum(jours.astype(float), 0) / decroissance)
-
-            valides_performance = np.isfinite(performances[historiques])
-            if valides_performance.any():
-                performance.at[index] = float(
-                    np.average(
-                        performances[historiques][valides_performance],
-                        weights=poids[valides_performance],
-                    )
-                )
-            valides_rang = np.isfinite(rangs[historiques])
-            if valides_rang.any():
-                classement.at[index] = float(
-                    np.average(
-                        rangs[historiques][valides_rang],
-                        weights=poids[valides_rang],
-                    )
-                )
-    return performance, classement
+    groupes = donnees.groupby("cheval_id", sort=False)
+    dates = donnees["date_course"]
+    sommes = {"performance_normalisee": 0.0, "rang_observe": 0.0}
+    poids_totaux = {"performance_normalisee": 0.0, "rang_observe": 0.0}
+    for decalage in range(1, NB_COURSES_RECENTES + 1):
+        date_passee = groupes["date_course"].shift(decalage)
+        jours = (dates - date_passee).dt.total_seconds().to_numpy() / 86400
+        poids = np.exp(-np.maximum(jours, 0) / decroissance)
+        for colonne in sommes:
+            valeurs = groupes[colonne].shift(decalage).to_numpy(dtype=float)
+            valides = np.isfinite(valeurs) & np.isfinite(poids)
+            sommes[colonne] = sommes[colonne] + np.where(valides, poids * valeurs, 0.0)
+            poids_totaux[colonne] = poids_totaux[colonne] + np.where(valides, poids, 0.0)
+    resultats = []
+    for colonne in ("performance_normalisee", "rang_observe"):
+        total = np.asarray(poids_totaux[colonne], dtype=float)
+        moyenne = np.where(total > 0, sommes[colonne] / np.where(total > 0, total, 1), np.nan)
+        resultats.append(pd.Series(moyenne, index=donnees.index, dtype=float))
+    return resultats[0], resultats[1]
 
 
-def _analyser_musique(musique: object, nombre_partants: object) -> pd.Series:
-    """Transforme la musique PMU pré-course en indicateurs numériques."""
-    texte = str(musique or "")
-    tokens = re.findall(r"(?i)(\d+|D|A|T|R)[a-z]", texte)
-    tokens = tokens[:NB_COURSES_RECENTES]
-    if not tokens:
-        return pd.Series(
-            {
-                "forme_musique_moyenne": np.nan,
-                "forme_musique_regularite": np.nan,
-                "forme_musique_progression": np.nan,
-                "forme_musique_top5": np.nan,
-                "forme_musique_disqualification": np.nan,
-            }
-        )
-    rangs_numeriques = [
-        float(token)
-        for token in tokens
-        if token.isdigit() and float(token) > 0
-    ]
-    taille_lot = (
-        float(nombre_partants)
-        if pd.notna(nombre_partants)
-        else max(rangs_numeriques, default=1.0)
-    )
-    rangs: list[float] = []
-    disqualifications: list[float] = []
-    for token in tokens:
-        if token.upper() in {"D", "A", "T", "R"}:
-            rangs.append(taille_lot + 1)
-            disqualifications.append(1.0)
-        else:
-            rang = float(token)
-            rangs.append(taille_lot if rang == 0 else rang)
-            disqualifications.append(0.0)
+COLONNES_MUSIQUE = (
+    "forme_musique_moyenne",
+    "forme_musique_regularite",
+    "forme_musique_progression",
+    "forme_musique_top5",
+    "forme_musique_disqualification",
+)
+_MOTIF_MUSIQUE = re.compile(r"(?i)(\d+|D|A|T|R)[a-z]")
+_LETTRES_INCIDENT = {"D", "A", "T", "R"}
+
+
+def _poids_musique(nombre: int) -> np.ndarray:
     poids_configures = np.asarray(
         MODEL_CONFIG["historique"].get(
             "poids_musique_recente",
@@ -393,48 +371,72 @@ def _analyser_musique(musique: object, nombre_partants: object) -> pd.Series:
         ),
         dtype=float,
     )
-    if len(poids_configures) < len(rangs):
+    if len(poids_configures) < nombre:
         facteur = poids_configures[-1] if len(poids_configures) else 1.0
         complement = facteur * np.power(
             0.7,
-            np.arange(1, len(rangs) - len(poids_configures) + 1),
+            np.arange(1, nombre - len(poids_configures) + 1),
         )
         poids_configures = np.concatenate([poids_configures, complement])
-    poids = poids_configures[: len(rangs)]
-    poids = poids / poids.sum() if poids.sum() > 0 else np.ones(len(rangs)) / len(rangs)
-    rang_moyen = float(np.average(rangs, weights=poids))
-    progression = (
-        float(np.polyfit(np.arange(len(rangs)), rangs, 1)[0])
-        if len(rangs) >= 2
-        else np.nan
+    poids = poids_configures[:nombre]
+    return poids / poids.sum() if poids.sum() > 0 else np.ones(nombre) / nombre
+
+
+def _analyser_musique_valeurs(
+    musique: object,
+    nombre_partants: object,
+) -> tuple[float, float, float, float, float]:
+    """Indicateurs de la musique PMU, dans l'ordre de COLONNES_MUSIQUE."""
+    texte = str(musique or "")
+    tokens = _MOTIF_MUSIQUE.findall(texte)[:NB_COURSES_RECENTES]
+    if not tokens:
+        return (np.nan, np.nan, np.nan, np.nan, np.nan)
+    rangs_numeriques = [
+        float(token) for token in tokens if token.isdigit() and float(token) > 0
+    ]
+    taille_lot = (
+        float(nombre_partants)
+        if pd.notna(nombre_partants)
+        else max(rangs_numeriques, default=1.0)
     )
+    rangs_liste: list[float] = []
+    disqualifications_liste: list[float] = []
+    for token in tokens:
+        if token.upper() in _LETTRES_INCIDENT:
+            rangs_liste.append(taille_lot + 1)
+            disqualifications_liste.append(1.0)
+        else:
+            rang = float(token)
+            rangs_liste.append(taille_lot if rang == 0 else rang)
+            disqualifications_liste.append(0.0)
+    rangs = np.asarray(rangs_liste, dtype=float)
+    disqualifications = np.asarray(disqualifications_liste, dtype=float)
+    nombre = len(rangs)
+    poids = _poids_musique(nombre)
+    rang_moyen = float(poids @ rangs)
+    if nombre >= 2:
+        # Pente des moindres carrés (équivalent de np.polyfit(x, rangs, 1)[0]).
+        x = np.arange(nombre, dtype=float)
+        x -= x.mean()
+        progression = float((x @ (rangs - rangs.mean())) / (x @ x))
+        regularite = float(np.sqrt(poids @ ((rangs - rang_moyen) ** 2)))
+    else:
+        progression = np.nan
+        regularite = 0.0
+    top5 = float(poids @ (rangs <= int(MODEL_CONFIG["cibles"]["rang_max_top5"])))
+    return (
+        rang_moyen,
+        regularite,
+        progression,
+        top5,
+        float(poids @ disqualifications),
+    )
+
+
+def _analyser_musique(musique: object, nombre_partants: object) -> pd.Series:
+    """Transforme la musique PMU pré-course en indicateurs numériques."""
     return pd.Series(
-        {
-            "forme_musique_moyenne": rang_moyen,
-            "forme_musique_regularite": (
-                float(
-                    np.sqrt(
-                        np.average(
-                            (np.asarray(rangs, dtype=float) - rang_moyen) ** 2,
-                            weights=poids,
-                        )
-                    )
-                )
-                if len(rangs) >= 2
-                else 0.0
-            ),
-            "forme_musique_progression": progression,
-            "forme_musique_top5": float(
-                np.average(
-                    np.asarray(rangs)
-                    <= int(MODEL_CONFIG["cibles"]["rang_max_top5"]),
-                    weights=poids,
-                )
-            ),
-            "forme_musique_disqualification": float(
-                np.average(disqualifications, weights=poids)
-            ),
-        }
+        dict(zip(COLONNES_MUSIQUE, _analyser_musique_valeurs(musique, nombre_partants)))
     )
 
 
@@ -610,13 +612,21 @@ def construire_features(
         donnees["distance"] - donnees["distance_moyenne_recente"]
     ).abs()
 
-    musique = donnees.apply(
-        lambda ligne: _analyser_musique(
-            ligne["musique"], ligne["nombre_partants"]
-        ),
-        axis=1,
+    # Une seule analyse par couple (musique, partants) distinct, puis une
+    # construction en bloc : bien plus rapide qu'un apply ligne à ligne.
+    cles_musique = list(
+        zip(donnees["musique"].tolist(), donnees["nombre_partants"].tolist())
     )
-    donnees[musique.columns] = musique
+    analyses = {
+        cle: _analyser_musique_valeurs(*cle) for cle in dict.fromkeys(cles_musique)
+    }
+    colonnes_musique = list(COLONNES_MUSIQUE)
+    musique = pd.DataFrame(
+        np.asarray([analyses[cle] for cle in cles_musique], dtype=float),
+        columns=colonnes_musique,
+        index=donnees.index,
+    )
+    donnees[colonnes_musique] = musique
 
     courses_carriere = pd.to_numeric(
         donnees["nombre_courses_carriere"], errors="coerce"

@@ -26,6 +26,7 @@ from typing import Any
 import numpy as np
 
 from config import DB_PATH, JOURS_HISTORIQUE_MODELE, MODEL_CONFIG
+from database import initialiser_base
 import src.entrainement as entrainement
 from src.entrainement import COLONNES_MARCHE, validation_glissante
 from src.features import (
@@ -118,6 +119,7 @@ def evaluer_variables(
     graines: tuple[int, ...] = (1, 7, 123),
 ) -> dict[str, Any]:
     """Compare les jeux de variables en validation glissante."""
+    initialiser_base(db_path)
     donnees = construire_features(db_path)
     donnees = donnees.loc[donnees["course_terminee"].eq(1)].copy()
     debut = donnees["date_course"].max() - timedelta(days=JOURS_HISTORIQUE_MODELE - 1)
