@@ -80,6 +80,33 @@ Pour resynchroniser entièrement les sources réelles et recréer le modèle :
 Cette commande réinitialise uniquement la base locale
 `data/prevision_quinte.db` du projet, puis la réalimente avec PMU et ECMWF.
 
+## 2 bis. Appli mobile HUUHUU CHEVAL
+
+Le dossier `mobile/` contient une appli web installable (PWA) au look
+déjanté : écran d'accueil avec la mascotte, Top 5 / 7 / 8 avec fiche de
+chaque cheval, et contrôle Tiercé / Quarté+ / Quinté+ des courses terminées.
+Elle ne calcule rien elle-même : elle lit des fichiers JSON produits par le
+moteur Python (mêmes fonctions que l'interface Streamlit).
+
+Construire l'appli et ses données dans `site/` :
+
+```powershell
+.\.venv\Scripts\python.exe -m mobile.exporter --sortie site
+```
+
+L'essayer sur le téléphone, connecté au même Wi-Fi que le PC :
+
+```powershell
+.\.venv\Scripts\python.exe lancer_mobile.py
+```
+
+puis ouvrir l'adresse `http://192.168.x.x:8000` affichée. Sur le réseau
+local (HTTP), le mode hors connexion et l'installation complète ne sont pas
+disponibles : Android ne les autorise qu'en HTTPS, ce que fournit la version
+en ligne. Une fois en ligne, Chrome sur Android propose « Installer
+l'application » : l'icône apparaît sur l'écran d'accueil, l'appli s'ouvre
+en plein écran et garde les derniers pronos sans réseau.
+
 ## 3. Organisation
 
 ```text
