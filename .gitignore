@@ -1,0 +1,22 @@
+# Environnements virtuels
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.pytest_tmp/
+
+# Visual Studio
+.vs/
+.vs.backup-*/
+*.bak
+
+# Données et modèles générés localement
+data/prevision_quinte.db
+data/prevision_quinte.db-*
+data/imports/
+models/*.joblib
+models/*.tmp
+models/metriques_modele.json

@@ -1,0 +1,698 @@
+"""Construction de variables disponibles avant le départ de chaque course."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from config import (
+    DB_PATH,
+    JOURS_HISTORIQUE_MODELE,
+    MODEL_CONFIG,
+    NB_COURSES_RECENTES,
+)
+from database import connexion
+
+
+CATEGORICAL_COLUMNS = [
+    "nom_cheval",
+    "nom_jockey",
+    "nom_entraineur",
+    "hippodrome",
+    "discipline",
+    "type_depart",
+    "etat_piste",
+    "sexe",
+    "corde",
+    "type_piste",
+    "categorie_course",
+    "oeilleres",
+    "deferre",
+    "avis_entraineur",
+]
+
+NUMERIC_COLUMNS = [
+    "distance",
+    "allocation",
+    "nombre_partants",
+    "numero",
+    "position_depart",
+    "age",
+    "poids",
+    "cote_avant_course",
+    "jours_depuis_derniere_course",
+    "nb_courses_recentes",
+    "classement_moyen_recent",
+    "meilleur_classement_recent",
+    "taux_top5_recent",
+    "taux_victoire_recent",
+    "taux_disqualification_recent",
+    "cote_moyenne_recente",
+    "distance_moyenne_recente",
+    "taux_top5_jockey_avant",
+    "taux_top5_entraineur_avant",
+    "temperature_c",
+    "humidite_pct",
+    "precipitation_6h_mm",
+    "precipitation_24h_mm",
+    "vent_kmh",
+    "valeur_handicap",
+    "handicap_distance",
+    "nombre_courses_carriere",
+    "gains_carriere",
+    "gains_annee",
+    "taux_victoire_carriere",
+    "taux_place_carriere",
+    "gain_moyen_carriere",
+    "forme_musique_moyenne",
+    "forme_musique_regularite",
+    "forme_musique_progression",
+    "forme_musique_top5",
+    "forme_musique_disqualification",
+    "performance_normalisee_recente",
+    "performance_normalisee_ponderee",
+    "classement_pondere_recent",
+    "regularite_classement_recent",
+    "progression_classement_recent",
+    "allocation_moyenne_recente",
+    "ecart_distance_moyenne_recente",
+    "variation_poids",
+    "poids_relatif_course",
+    "position_depart_relative",
+    "probabilite_marche",
+    "rang_cote_relatif",
+    "cote_reference",
+    "evolution_cote",
+    "niveau_moyen_adversaires",
+    "ecart_niveau_adversaires",
+    "rang_forme_course",
+    "ecart_forme_meilleur_cheval",
+    "forme_vs_moyenne_course",
+    "gains_vs_moyenne_course",
+    "age_vs_moyenne_course",
+    "taux_top5_cheval_hippodrome_avant",
+    "nb_cheval_hippodrome_avant",
+    "taux_top5_cheval_distance_avant",
+    "nb_cheval_distance_avant",
+    "taux_top5_cheval_type_piste_avant",
+    "nb_cheval_type_piste_avant",
+    "taux_top5_cheval_etat_piste_avant",
+    "nb_cheval_etat_piste_avant",
+    "taux_top5_jockey_hippodrome_avant",
+    "nb_jockey_hippodrome_avant",
+    "taux_top5_couple_cheval_jockey_avant",
+    "nb_couple_cheval_jockey_avant",
+    "taux_top5_entraineur_hippodrome_avant",
+    "nb_entraineur_hippodrome_avant",
+    "nb_courses_fenetre",
+    "vitesse_relative_moyenne_recente",
+    "changement_equipement",
+    "changement_jockey",
+    "engagement",
+    "supplement",
+    "taux_donnees_disponibles",
+]
+
+FEATURE_COLUMNS = CATEGORICAL_COLUMNS + NUMERIC_COLUMNS
+
+QUALITY_COLUMNS = [
+    "musique",
+    "valeur_handicap",
+    "nombre_courses_carriere",
+    "gains_carriere",
+    "poids",
+    "position_depart",
+    "cote_avant_course",
+    "oeilleres",
+    "deferre",
+    "temperature_c",
+    "precipitation_24h_mm",
+]
+
+
+def charger_participations(db_path: Path | str = DB_PATH) -> pd.DataFrame:
+    """Charge une vue dénormalisée des courses et de leurs partants."""
+    requete = """
+        SELECT
+            p.id AS participation_id,
+            c.id AS course_id,
+            c.code_source,
+            c.date_course,
+            c.heure_depart,
+            h.nom AS hippodrome,
+            c.discipline,
+            c.distance,
+            c.type_depart,
+            c.allocation,
+            c.etat_piste,
+            c.nombre_partants,
+            c.corde,
+            c.type_piste,
+            c.categorie AS categorie_course,
+            ch.id AS cheval_id,
+            ch.nom AS nom_cheval,
+            ch.sexe,
+            j.id AS jockey_id,
+            j.nom AS nom_jockey,
+            e.id AS entraineur_id,
+            e.nom AS nom_entraineur,
+            p.numero,
+            p.position_depart,
+            p.age,
+            p.poids,
+            p.cote_avant_course,
+            p.classement_final,
+            p.temps_course,
+            p.reduction_km,
+            p.disqualifie,
+            p.gain,
+            p.musique,
+            p.valeur_handicap,
+            p.handicap_distance,
+            p.nombre_courses_carriere,
+            p.nombre_victoires_carriere,
+            p.nombre_places_carriere,
+            p.gains_carriere,
+            p.gains_annee,
+            p.oeilleres,
+            p.deferre,
+            p.avis_entraineur,
+            p.changement_jockey,
+            p.cote_reference,
+            p.evolution_cote,
+            p.engagement,
+            p.supplement,
+            m.temperature_c,
+            m.humidite_pct,
+            m.precipitation_6h_mm,
+            m.precipitation_24h_mm,
+            m.vent_kmh,
+            CASE WHEN EXISTS (
+                SELECT 1
+                FROM participations resultat
+                WHERE resultat.course_id = c.id
+                  AND resultat.classement_final IS NOT NULL
+            ) THEN 1 ELSE 0 END AS course_terminee
+        FROM participations p
+        JOIN courses c ON c.id = p.course_id
+        JOIN hippodromes h ON h.id = c.hippodrome_id
+        JOIN chevaux ch ON ch.id = p.cheval_id
+        LEFT JOIN jockeys j ON j.id = p.jockey_id
+        LEFT JOIN entraineurs e ON e.id = p.entraineur_id
+        LEFT JOIN meteo_courses m ON m.course_id = c.id
+        ORDER BY c.date_course, c.id, p.numero
+    """
+    with connexion(db_path) as conn:
+        donnees = pd.read_sql_query(requete, conn)
+    donnees["date_course"] = pd.to_datetime(donnees["date_course"])
+    return donnees
+
+
+def _rolling_avant(
+    donnees: pd.DataFrame,
+    colonne: str,
+    fonction: str,
+) -> pd.Series:
+    groupes = donnees.groupby("cheval_id", sort=False)[colonne]
+
+    def calcul(serie: pd.Series) -> pd.Series:
+        historique = serie.shift(1).rolling(NB_COURSES_RECENTES, min_periods=1)
+        return getattr(historique, fonction)()
+
+    return groupes.transform(calcul)
+
+
+def _statistiques_entite_avant_course(
+    donnees: pd.DataFrame,
+    colonnes_entite: str | list[str],
+) -> tuple[pd.Series, pd.Series]:
+    """Calcule taux et effectif antérieurs sans utiliser la course courante."""
+    colonnes = (
+        [colonnes_entite]
+        if isinstance(colonnes_entite, str)
+        else list(colonnes_entite)
+    )
+    resume = (
+        donnees.groupby(
+            [*colonnes, "course_id", "date_course"],
+            as_index=False,
+            dropna=False,
+        )["top5_observe"]
+        .mean()
+        .sort_values([*colonnes, "date_course", "course_id"])
+    )
+    resultat_present = resume["top5_observe"].notna().astype(int)
+    somme = resume["top5_observe"].fillna(0)
+    groupes = [resume[colonne] for colonne in colonnes]
+    resume["somme_avant"] = somme.groupby(groupes, sort=False).cumsum() - somme
+    resume["nombre_avant"] = (
+        resultat_present.groupby(groupes, sort=False).cumsum()
+        - resultat_present
+    )
+    resume["taux_avant"] = resume["somme_avant"] / resume["nombre_avant"].replace(0, np.nan)
+    index_colonnes = [*colonnes, "course_id"]
+    index = pd.MultiIndex.from_frame(donnees[index_colonnes])
+    taux = resume.set_index(index_colonnes)["taux_avant"].reindex(index)
+    nombres = resume.set_index(index_colonnes)["nombre_avant"].reindex(index)
+    return (
+        pd.Series(taux.to_numpy(), index=donnees.index),
+        pd.Series(nombres.to_numpy(), index=donnees.index),
+    )
+
+
+def _tendance_rolling_avant(serie: pd.Series) -> pd.Series:
+    """Mesure une amélioration des rangs sur les sorties antérieures."""
+    def tendance(valeurs: pd.Series) -> float:
+        propres = valeurs.dropna().to_numpy(dtype=float)
+        if len(propres) < 2:
+            return np.nan
+        return float(-np.polyfit(np.arange(len(propres)), propres, 1)[0])
+
+    return serie.shift(1).rolling(
+        NB_COURSES_RECENTES,
+        min_periods=2,
+    ).apply(tendance, raw=False)
+
+
+def _forme_ponderee_avant(
+    donnees: pd.DataFrame,
+) -> tuple[pd.Series, pd.Series]:
+    """Pondère les sorties antérieures selon leur ancienneté réelle."""
+    performance = pd.Series(np.nan, index=donnees.index, dtype=float)
+    classement = pd.Series(np.nan, index=donnees.index, dtype=float)
+    decroissance = float(
+        MODEL_CONFIG["historique"].get("decroissance_forme_jours", 60)
+    )
+    for _, groupe in donnees.groupby("cheval_id", sort=False):
+        dates = groupe["date_course"].to_numpy(dtype="datetime64[ns]")
+        performances = groupe["performance_normalisee"].to_numpy(dtype=float)
+        rangs = groupe["rang_observe"].to_numpy(dtype=float)
+        for position, index in enumerate(groupe.index):
+            debut = max(0, position - NB_COURSES_RECENTES)
+            historiques = np.arange(debut, position)
+            if not len(historiques):
+                continue
+            jours = (
+                dates[position] - dates[historiques]
+            ) / np.timedelta64(1, "D")
+            poids = np.exp(-np.maximum(jours.astype(float), 0) / decroissance)
+
+            valides_performance = np.isfinite(performances[historiques])
+            if valides_performance.any():
+                performance.at[index] = float(
+                    np.average(
+                        performances[historiques][valides_performance],
+                        weights=poids[valides_performance],
+                    )
+                )
+            valides_rang = np.isfinite(rangs[historiques])
+            if valides_rang.any():
+                classement.at[index] = float(
+                    np.average(
+                        rangs[historiques][valides_rang],
+                        weights=poids[valides_rang],
+                    )
+                )
+    return performance, classement
+
+
+def _analyser_musique(musique: object, nombre_partants: object) -> pd.Series:
+    """Transforme la musique PMU pré-course en indicateurs numériques."""
+    texte = str(musique or "")
+    tokens = re.findall(r"(?i)(\d+|D|A|T|R)[a-z]", texte)
+    tokens = tokens[:NB_COURSES_RECENTES]
+    if not tokens:
+        return pd.Series(
+            {
+                "forme_musique_moyenne": np.nan,
+                "forme_musique_regularite": np.nan,
+                "forme_musique_progression": np.nan,
+                "forme_musique_top5": np.nan,
+                "forme_musique_disqualification": np.nan,
+            }
+        )
+    rangs_numeriques = [
+        float(token)
+        for token in tokens
+        if token.isdigit() and float(token) > 0
+    ]
+    taille_lot = (
+        float(nombre_partants)
+        if pd.notna(nombre_partants)
+        else max(rangs_numeriques, default=1.0)
+    )
+    rangs: list[float] = []
+    disqualifications: list[float] = []
+    for token in tokens:
+        if token.upper() in {"D", "A", "T", "R"}:
+            rangs.append(taille_lot + 1)
+            disqualifications.append(1.0)
+        else:
+            rang = float(token)
+            rangs.append(taille_lot if rang == 0 else rang)
+            disqualifications.append(0.0)
+    poids_configures = np.asarray(
+        MODEL_CONFIG["historique"].get(
+            "poids_musique_recente",
+            [0.30, 0.24, 0.18, 0.13, 0.09, 0.06],
+        ),
+        dtype=float,
+    )
+    if len(poids_configures) < len(rangs):
+        facteur = poids_configures[-1] if len(poids_configures) else 1.0
+        complement = facteur * np.power(
+            0.7,
+            np.arange(1, len(rangs) - len(poids_configures) + 1),
+        )
+        poids_configures = np.concatenate([poids_configures, complement])
+    poids = poids_configures[: len(rangs)]
+    poids = poids / poids.sum() if poids.sum() > 0 else np.ones(len(rangs)) / len(rangs)
+    rang_moyen = float(np.average(rangs, weights=poids))
+    progression = (
+        float(np.polyfit(np.arange(len(rangs)), rangs, 1)[0])
+        if len(rangs) >= 2
+        else np.nan
+    )
+    return pd.Series(
+        {
+            "forme_musique_moyenne": rang_moyen,
+            "forme_musique_regularite": (
+                float(
+                    np.sqrt(
+                        np.average(
+                            (np.asarray(rangs, dtype=float) - rang_moyen) ** 2,
+                            weights=poids,
+                        )
+                    )
+                )
+                if len(rangs) >= 2
+                else 0.0
+            ),
+            "forme_musique_progression": progression,
+            "forme_musique_top5": float(
+                np.average(
+                    np.asarray(rangs)
+                    <= int(MODEL_CONFIG["cibles"]["rang_max_top5"]),
+                    weights=poids,
+                )
+            ),
+            "forme_musique_disqualification": float(
+                np.average(disqualifications, weights=poids)
+            ),
+        }
+    )
+
+
+def _compter_courses_fenetre(donnees: pd.DataFrame, jours: int) -> pd.Series:
+    """Compte les courses antérieures du cheval sur une fenêtre glissante."""
+    resultat = pd.Series(0.0, index=donnees.index)
+    for _, groupe in donnees.groupby("cheval_id", sort=False):
+        dates = groupe["date_course"].to_numpy(dtype="datetime64[ns]")
+        fenetre = np.timedelta64(int(jours), "D")
+        comptes = []
+        for jour in dates:
+            fin = np.searchsorted(dates, jour, side="left")
+            debut = np.searchsorted(dates, jour - fenetre, side="left")
+            comptes.append(float(fin - debut))
+        resultat.loc[groupe.index] = comptes
+    return resultat
+
+
+def construire_features(
+    db_path: Path | str = DB_PATH,
+) -> pd.DataFrame:
+    """Retourne une ligne par partant, avec uniquement l'historique antérieur."""
+    donnees = charger_participations(db_path)
+    if donnees.empty:
+        return donnees
+
+    donnees = donnees.sort_values(
+        ["date_course", "course_id", "numero"], kind="stable"
+    ).reset_index(drop=True)
+    terminee = donnees["course_terminee"].eq(1)
+    disqualifiee = donnees["disqualifie"].eq(1)
+
+    taille_lot_secours = pd.to_numeric(
+        donnees["nombre_partants"], errors="coerce"
+    ).median()
+    donnees["rang_observe"] = donnees["classement_final"].astype(float)
+    donnees.loc[terminee & disqualifiee, "rang_observe"] = (
+        donnees.loc[terminee & disqualifiee, "nombre_partants"].fillna(
+            taille_lot_secours
+        )
+        + 1
+    )
+    donnees.loc[~terminee, "rang_observe"] = np.nan
+    rang_max_top5 = int(MODEL_CONFIG["cibles"]["rang_max_top5"])
+    rang_victoire = int(MODEL_CONFIG["cibles"]["rang_victoire"])
+    donnees["top5_observe"] = np.where(
+        terminee,
+        (
+            (donnees["classement_final"] <= rang_max_top5)
+            & ~disqualifiee
+        ).astype(float),
+        np.nan,
+    )
+    donnees["victoire_observee"] = np.where(
+        terminee,
+        (donnees["classement_final"] == rang_victoire).astype(float),
+        np.nan,
+    )
+    donnees["disqualification_observee"] = np.where(
+        terminee, disqualifiee.astype(float), np.nan
+    )
+    nombre_partants_valide = pd.to_numeric(
+        donnees["nombre_partants"], errors="coerce"
+    ).clip(lower=2)
+    donnees["performance_normalisee"] = (
+        1
+        - (donnees["rang_observe"] - 1)
+        / (nombre_partants_valide - 1)
+    ).clip(lower=0, upper=1)
+
+    date_precedente = donnees.groupby("cheval_id", sort=False)["date_course"].shift(1)
+    donnees["jours_depuis_derniere_course"] = (
+        donnees["date_course"] - date_precedente
+    ).dt.days
+    donnees["nb_courses_recentes"] = _rolling_avant(
+        donnees, "rang_observe", "count"
+    )
+    donnees["classement_moyen_recent"] = _rolling_avant(
+        donnees, "rang_observe", "mean"
+    )
+    donnees["meilleur_classement_recent"] = _rolling_avant(
+        donnees, "rang_observe", "min"
+    )
+    donnees["taux_top5_recent"] = _rolling_avant(
+        donnees, "top5_observe", "mean"
+    )
+    donnees["taux_victoire_recent"] = _rolling_avant(
+        donnees, "victoire_observee", "mean"
+    )
+    donnees["taux_disqualification_recent"] = _rolling_avant(
+        donnees, "disqualification_observee", "mean"
+    )
+    donnees["performance_normalisee_recente"] = _rolling_avant(
+        donnees, "performance_normalisee", "mean"
+    )
+    (
+        donnees["performance_normalisee_ponderee"],
+        donnees["classement_pondere_recent"],
+    ) = _forme_ponderee_avant(donnees)
+    donnees["regularite_classement_recent"] = _rolling_avant(
+        donnees, "rang_observe", "std"
+    )
+    donnees["progression_classement_recent"] = donnees.groupby(
+        "cheval_id", sort=False
+    )["rang_observe"].transform(_tendance_rolling_avant)
+
+    donnees["cote_historique"] = donnees["cote_avant_course"].where(terminee)
+    donnees["distance_historique"] = donnees["distance"].where(terminee)
+    donnees["allocation_historique"] = donnees["allocation"].where(terminee)
+    donnees["cote_moyenne_recente"] = _rolling_avant(
+        donnees, "cote_historique", "mean"
+    )
+    donnees["distance_moyenne_recente"] = _rolling_avant(
+        donnees, "distance_historique", "mean"
+    )
+    donnees["allocation_moyenne_recente"] = _rolling_avant(
+        donnees, "allocation_historique", "mean"
+    )
+    donnees["ecart_distance_moyenne_recente"] = (
+        donnees["distance"] - donnees["distance_moyenne_recente"]
+    ).abs()
+
+    musique = donnees.apply(
+        lambda ligne: _analyser_musique(
+            ligne["musique"], ligne["nombre_partants"]
+        ),
+        axis=1,
+    )
+    donnees[musique.columns] = musique
+
+    courses_carriere = pd.to_numeric(
+        donnees["nombre_courses_carriere"], errors="coerce"
+    ).replace(0, np.nan)
+    victoires_carriere = pd.to_numeric(
+        donnees["nombre_victoires_carriere"], errors="coerce"
+    )
+    places_carriere = pd.to_numeric(
+        donnees["nombre_places_carriere"], errors="coerce"
+    )
+    gains_carriere = pd.to_numeric(donnees["gains_carriere"], errors="coerce")
+    donnees["taux_victoire_carriere"] = victoires_carriere / courses_carriere
+    donnees["taux_place_carriere"] = places_carriere / courses_carriere
+    donnees["gain_moyen_carriere"] = gains_carriere / courses_carriere
+    donnees["niveau_moyen_adversaires"] = donnees.groupby(
+        "course_id", sort=False
+    )["taux_place_carriere"].transform("mean")
+    donnees["ecart_niveau_adversaires"] = (
+        donnees["taux_place_carriere"]
+        - donnees["niveau_moyen_adversaires"]
+    )
+    forme_reference = donnees["performance_normalisee_ponderee"].fillna(
+        donnees["performance_normalisee_recente"]
+    )
+    donnees["rang_forme_course"] = forme_reference.groupby(
+        donnees["course_id"], sort=False
+    ).rank(method="average", ascending=False)
+    meilleure_forme = forme_reference.groupby(
+        donnees["course_id"], sort=False
+    ).transform("max")
+    forme_moyenne = forme_reference.groupby(
+        donnees["course_id"], sort=False
+    ).transform("mean")
+    donnees["ecart_forme_meilleur_cheval"] = meilleure_forme - forme_reference
+    donnees["forme_vs_moyenne_course"] = forme_reference - forme_moyenne
+    donnees["gains_vs_moyenne_course"] = gains_carriere - gains_carriere.groupby(
+        donnees["course_id"], sort=False
+    ).transform("mean")
+    age_numerique = pd.to_numeric(donnees["age"], errors="coerce")
+    donnees["age_vs_moyenne_course"] = age_numerique - age_numerique.groupby(
+        donnees["course_id"], sort=False
+    ).transform("mean")
+
+    poids_precedent = donnees.groupby("cheval_id", sort=False)["poids"].shift(1)
+    donnees["variation_poids"] = donnees["poids"] - poids_precedent
+    donnees["poids_relatif_course"] = donnees["poids"] - donnees.groupby(
+        "course_id", sort=False
+    )["poids"].transform("mean")
+    donnees["position_depart_relative"] = (
+        pd.to_numeric(donnees["position_depart"], errors="coerce") - 1
+    ) / (nombre_partants_valide - 1)
+
+    inverse_cote = 1 / pd.to_numeric(
+        donnees["cote_avant_course"], errors="coerce"
+    ).where(lambda serie: serie > 0)
+    somme_inverse = inverse_cote.groupby(donnees["course_id"]).transform("sum")
+    donnees["probabilite_marche"] = inverse_cote / somme_inverse.replace(0, np.nan)
+    donnees["rang_cote_relatif"] = donnees.groupby(
+        "course_id", sort=False
+    )["cote_avant_course"].rank(method="average", pct=True)
+
+    equipement = (
+        donnees["oeilleres"].fillna("Inconnu").astype(str)
+        + "|"
+        + donnees["deferre"].fillna("Inconnu").astype(str)
+    )
+    equipement_precedent = equipement.groupby(donnees["cheval_id"]).shift(1)
+    donnees["changement_equipement"] = (
+        equipement.ne(equipement_precedent).astype(float)
+    ).where(equipement_precedent.notna())
+    donnees["nb_courses_fenetre"] = _compter_courses_fenetre(
+        donnees, JOURS_HISTORIQUE_MODELE
+    )
+
+    vitesse = pd.to_numeric(donnees["distance"], errors="coerce") / pd.to_numeric(
+        donnees["temps_course"], errors="coerce"
+    ).replace(0, np.nan)
+    vitesse = vitesse.where(terminee)
+    vitesse_mediane_course = vitesse.groupby(donnees["course_id"]).transform(
+        "median"
+    )
+    donnees["vitesse_relative_historique"] = (
+        vitesse / vitesse_mediane_course.replace(0, np.nan)
+    )
+    donnees["vitesse_relative_moyenne_recente"] = _rolling_avant(
+        donnees, "vitesse_relative_historique", "mean"
+    )
+
+    statistiques = {
+        "jockey": ("jockey_id", "taux_top5_jockey_avant", None),
+        "entraineur": (
+            "entraineur_id",
+            "taux_top5_entraineur_avant",
+            None,
+        ),
+        "cheval_hippodrome": (
+            ["cheval_id", "hippodrome"],
+            "taux_top5_cheval_hippodrome_avant",
+            "nb_cheval_hippodrome_avant",
+        ),
+        "cheval_distance": (
+            ["cheval_id", "distance"],
+            "taux_top5_cheval_distance_avant",
+            "nb_cheval_distance_avant",
+        ),
+        "cheval_type_piste": (
+            ["cheval_id", "type_piste"],
+            "taux_top5_cheval_type_piste_avant",
+            "nb_cheval_type_piste_avant",
+        ),
+        "cheval_etat_piste": (
+            ["cheval_id", "etat_piste"],
+            "taux_top5_cheval_etat_piste_avant",
+            "nb_cheval_etat_piste_avant",
+        ),
+        "jockey_hippodrome": (
+            ["jockey_id", "hippodrome"],
+            "taux_top5_jockey_hippodrome_avant",
+            "nb_jockey_hippodrome_avant",
+        ),
+        "couple_cheval_jockey": (
+            ["cheval_id", "jockey_id"],
+            "taux_top5_couple_cheval_jockey_avant",
+            "nb_couple_cheval_jockey_avant",
+        ),
+        "entraineur_hippodrome": (
+            ["entraineur_id", "hippodrome"],
+            "taux_top5_entraineur_hippodrome_avant",
+            "nb_entraineur_hippodrome_avant",
+        ),
+    }
+    for _, (cles, colonne_taux, colonne_nombre) in statistiques.items():
+        taux, nombres = _statistiques_entite_avant_course(donnees, cles)
+        donnees[colonne_taux] = taux
+        if colonne_nombre:
+            donnees[colonne_nombre] = nombres
+
+    donnees["taux_donnees_disponibles"] = donnees[QUALITY_COLUMNS].notna().mean(
+        axis=1
+    )
+
+    for colonne in CATEGORICAL_COLUMNS:
+        donnees[colonne] = donnees[colonne].fillna("Inconnu").astype(str)
+    for colonne in NUMERIC_COLUMNS:
+        donnees[colonne] = pd.to_numeric(donnees[colonne], errors="coerce")
+
+    donnees = donnees.copy()
+    donnees["cible_top5"] = donnees["top5_observe"]
+    donnees["cible_victoire"] = donnees["victoire_observee"]
+    return donnees
+
+
+if __name__ == "__main__":
+    frame = construire_features()
+    print(
+        frame[
+            [
+                "date_course",
+                "nom_cheval",
+                "classement_moyen_recent",
+                "cible_top5",
+            ]
+        ].tail(15)
+    )

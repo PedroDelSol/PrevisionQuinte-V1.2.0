@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">17.0</VisualStudioVersion>
+    <PythonToolsPath Condition="'$(PythonToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools</PythonToolsPath>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{A4E8DA99-639D-4A5E-9C55-A88B3887A86F}</ProjectGuid>
+    <ProjectHome>.</ProjectHome>
+    <StartupFile>lancer_application.py</StartupFile>
+    <SearchPath>.</SearchPath>
+    <WorkingDirectory>.</WorkingDirectory>
+    <OutputPath>.</OutputPath>
+    <Name>PrevisionQuinte</Name>
+    <RootNamespace>PrevisionQuinte</RootNamespace>
+    <LaunchProvider>Standard Python launcher</LaunchProvider>
+    <EnableNativeCodeDebugging>False</EnableNativeCodeDebugging>
+    <TestFramework>Pytest</TestFramework>
+    <InterpreterId>MSBuild|env|$(MSBuildProjectFullPath)</InterpreterId>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DebugSymbols>true</DebugSymbols>
+    <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="app.py" />
+    <Compile Include="config.py" />
+    <Compile Include="database.py" />
+    <Compile Include="initialiser.py" />
+    <Compile Include="lancer_application.py" />
+    <Compile Include="src\__init__.py" />
+    <Compile Include="src\features.py" />
+    <Compile Include="src\generer_donnees_exemple.py" />
+    <Compile Include="src\import_csv.py" />
+    <Compile Include="src\import_pmu.py" />
+    <Compile Include="src\meteo_ecmwf.py" />
+    <Compile Include="src\entrainement.py" />
+    <Compile Include="src\explications.py" />
+    <Compile Include="src\prediction.py" />
+    <Compile Include="src\scoring.py" />
+    <Compile Include="src\archives.py" />
+    <Compile Include="src\ui.py" />
+    <Compile Include="src\vue_archives.py" />
+    <Compile Include="src\vue_calculs.py" />
+    <Compile Include="src\vues.py" />
+    <Compile Include="tests\test_pipeline.py" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include=".gitignore" />
+    <Content Include=".streamlit\config.toml" />
+    <Content Include="README.md" />
+    <Content Include="requirements.txt" />
+    <Content Include="application_config.json" />
+    <Content Include="model_config.json" />
+    <Content Include="schema.sql" />
+    <Content Include="data\courses_exemple.csv" />
+    <Content Include="data\participations_exemple.csv" />
+    <Content Include="data\prevision_quinte.db" />
+    <Content Include="models\metriques_modele.json" />
+    <Content Include="models\modele_quinte.joblib" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include=".streamlit\" />
+    <Folder Include="data\" />
+    <Folder Include="models\" />
+    <Folder Include="src\" />
+    <Folder Include="tests\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Interpreter Include="env\">
+      <Id>env</Id>
+      <Version>3.12</Version>
+      <Description>env (Python 3.12 (64-bit))</Description>
+      <InterpreterPath>Scripts\python.exe</InterpreterPath>
+      <WindowsInterpreterPath>Scripts\pythonw.exe</WindowsInterpreterPath>
+      <PathEnvironmentVariable>PYTHONPATH</PathEnvironmentVariable>
+      <Architecture>X64</Architecture>
+    </Interpreter>
+  </ItemGroup>
+  <Import Project="$(PythonToolsPath)\Microsoft.PythonTools.targets" />
+</Project>

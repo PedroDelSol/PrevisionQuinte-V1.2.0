@@ -1,0 +1,76 @@
+{
+  "historique": {
+    "jours_entrainement": 365,
+    "courses_recentes": 6,
+    "decroissance_forme_jours": 60,
+    "poids_musique_recente": [
+      0.30,
+      0.24,
+      0.18,
+      0.13,
+      0.09,
+      0.06
+    ]
+  },
+  "catboost": {
+    "iterations": 360,
+    "depth": 6,
+    "learning_rate": 0.04,
+    "loss_function": "Logloss",
+    "eval_metric": "AUC",
+    "early_stopping_rounds": 50
+  },
+  "catboost_ranker": {
+    "iterations": 420,
+    "depth": 6,
+    "learning_rate": 0.04,
+    "loss_function": "YetiRank",
+    "eval_metric": "NDCG:top=5",
+    "early_stopping_rounds": 50
+  },
+  "entrainement": {
+    "graine_aleatoire": 42,
+    "nombre_dates_minimum": 5,
+    "part_validation": 0.3,
+    "seuil_classification": 0.5,
+    "random_forest_secours": {
+      "n_estimators": 300,
+      "min_samples_leaf": 3,
+      "class_weight": "balanced",
+      "n_jobs": -1
+    }
+  },
+  "cibles": {
+    "rang_max_top5": 5,
+    "rang_victoire": 1
+  },
+  "selection": {
+    "nombre_quinte": 5,
+    "nombre_complements": 3,
+    "libelles_confiance": [
+      "Élevé",
+      "Moyen",
+      "Faible"
+    ]
+  },
+  "selection_features": {
+    "couverture_minimale": 0.05
+  },
+  "score_secondaire": {
+    "nombre_essais_optimisation": 2000,
+    "poids_minimum_catboost": 0.35,
+    "coefficients_defaut": {
+      "catboost": 1.0,
+      "forme": 0.8,
+      "jockey": 0.5,
+      "entraineur": 0.4,
+      "distance": 0.6,
+      "hippodrome": 0.3,
+      "terrain": 0.5,
+      "poids": 0.3,
+      "regularite": 0.5,
+      "marche": 0.6
+    }
+  },
+  "features_desactivees": []
+}
