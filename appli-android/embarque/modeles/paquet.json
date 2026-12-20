@@ -1,0 +1,739 @@
+{
+ "moteur": "CatBoostRanker + CatBoost",
+ "moteur_top5": "CatBoost",
+ "moteur_victoire": "CatBoost",
+ "moteur_classement": "CatBoostRanker",
+ "feature_columns": [
+  "nom_jockey",
+  "nom_entraineur",
+  "hippodrome",
+  "discipline",
+  "type_depart",
+  "etat_piste",
+  "sexe",
+  "corde",
+  "type_piste",
+  "categorie_course",
+  "oeilleres",
+  "deferre",
+  "avis_entraineur",
+  "distance",
+  "allocation",
+  "nombre_partants",
+  "numero",
+  "position_depart",
+  "age",
+  "poids",
+  "cote_avant_course",
+  "jours_depuis_derniere_course",
+  "nb_courses_recentes",
+  "classement_moyen_recent",
+  "meilleur_classement_recent",
+  "taux_top5_recent",
+  "taux_victoire_recent",
+  "taux_disqualification_recent",
+  "cote_moyenne_recente",
+  "distance_moyenne_recente",
+  "taux_top5_jockey_avant",
+  "taux_top5_entraineur_avant",
+  "temperature_c",
+  "humidite_pct",
+  "precipitation_6h_mm",
+  "precipitation_24h_mm",
+  "vent_kmh",
+  "valeur_handicap",
+  "handicap_distance",
+  "nombre_courses_carriere",
+  "gains_carriere",
+  "gains_annee",
+  "taux_victoire_carriere",
+  "taux_place_carriere",
+  "gain_moyen_carriere",
+  "forme_musique_moyenne",
+  "forme_musique_regularite",
+  "forme_musique_progression",
+  "forme_musique_top5",
+  "forme_musique_disqualification",
+  "performance_normalisee_recente",
+  "performance_normalisee_ponderee",
+  "classement_pondere_recent",
+  "allocation_moyenne_recente",
+  "ecart_distance_moyenne_recente",
+  "variation_poids",
+  "poids_relatif_course",
+  "position_depart_relative",
+  "probabilite_marche",
+  "rang_cote_relatif",
+  "niveau_moyen_adversaires",
+  "ecart_niveau_adversaires",
+  "rang_forme_course",
+  "ecart_forme_meilleur_cheval",
+  "forme_vs_moyenne_course",
+  "gains_vs_moyenne_course",
+  "age_vs_moyenne_course",
+  "taux_top5_cheval_hippodrome_avant",
+  "nb_cheval_hippodrome_avant",
+  "taux_top5_cheval_distance_avant",
+  "nb_cheval_distance_avant",
+  "taux_top5_cheval_type_piste_avant",
+  "nb_cheval_type_piste_avant",
+  "nb_cheval_etat_piste_avant",
+  "taux_top5_jockey_hippodrome_avant",
+  "nb_jockey_hippodrome_avant",
+  "taux_top5_couple_cheval_jockey_avant",
+  "nb_couple_cheval_jockey_avant",
+  "taux_top5_entraineur_hippodrome_avant",
+  "nb_entraineur_hippodrome_avant",
+  "nb_courses_fenetre",
+  "vitesse_relative_moyenne_recente",
+  "changement_equipement",
+  "changement_jockey",
+  "engagement",
+  "supplement",
+  "taux_donnees_disponibles",
+  "taux_top5_jockey_recent",
+  "nb_jockey_recent",
+  "taux_top5_entraineur_recent",
+  "nb_entraineur_recent",
+  "taux_top5_corde_hippodrome_avant",
+  "nb_corde_hippodrome_avant",
+  "deferre_4",
+  "premier_deferre_4",
+  "premieres_oeilleres",
+  "variation_valeur_handicap"
+ ],
+ "categorical_columns": [
+  "nom_jockey",
+  "nom_entraineur",
+  "hippodrome",
+  "discipline",
+  "type_depart",
+  "etat_piste",
+  "sexe",
+  "corde",
+  "type_piste",
+  "categorie_course",
+  "oeilleres",
+  "deferre",
+  "avis_entraineur"
+ ],
+ "coefficients_optimises": {
+  "catboost": 0.4343130043401728,
+  "forme": 0.1945697441298842,
+  "jockey": 0.17620518645353372,
+  "entraineur": 0.0059693675555327775,
+  "distance": 0.029391290850059832,
+  "hippodrome": 0.12346308119308384,
+  "terrain": 0.0033681866327088168,
+  "poids": 0.014757215585511498,
+  "regularite": 0.013873746867540516,
+  "marche": 0.004089176391972068
+ },
+ "backtest_test": {
+  "nombre_courses": 19,
+  "coefficients": {
+   "catboost": 0.4343130043401728,
+   "forme": 0.1945697441298842,
+   "jockey": 0.17620518645353372,
+   "entraineur": 0.0059693675555327775,
+   "distance": 0.029391290850059832,
+   "hippodrome": 0.12346308119308384,
+   "terrain": 0.0033681866327088168,
+   "poids": 0.014757215585511498,
+   "regularite": 0.013873746867540516,
+   "marche": 0.004089176391972068
+  },
+  "horizons": {
+   "5": {
+    "moyenne": 2.789473684210526,
+    "maximum": 4,
+    "distribution": {
+     "0": {
+      "nombre": 0,
+      "taux": 0.0
+     },
+     "1": {
+      "nombre": 1,
+      "taux": 0.05263157894736842
+     },
+     "2": {
+      "nombre": 5,
+      "taux": 0.2631578947368421
+     },
+     "3": {
+      "nombre": 10,
+      "taux": 0.5263157894736842
+     },
+     "4": {
+      "nombre": 3,
+      "taux": 0.15789473684210525
+     },
+     "5": {
+      "nombre": 0,
+      "taux": 0.0
+     }
+    }
+   },
+   "7": {
+    "moyenne": 3.473684210526316,
+    "maximum": 5,
+    "distribution": {
+     "0": {
+      "nombre": 0,
+      "taux": 0.0
+     },
+     "1": {
+      "nombre": 1,
+      "taux": 0.05263157894736842
+     },
+     "2": {
+      "nombre": 0,
+      "taux": 0.0
+     },
+     "3": {
+      "nombre": 9,
+      "taux": 0.47368421052631576
+     },
+     "4": {
+      "nombre": 7,
+      "taux": 0.3684210526315789
+     },
+     "5": {
+      "nombre": 2,
+      "taux": 0.10526315789473684
+     }
+    }
+   },
+   "8": {
+    "moyenne": 3.5789473684210527,
+    "maximum": 5,
+    "distribution": {
+     "0": {
+      "nombre": 0,
+      "taux": 0.0
+     },
+     "1": {
+      "nombre": 1,
+      "taux": 0.05263157894736842
+     },
+     "2": {
+      "nombre": 0,
+      "taux": 0.0
+     },
+     "3": {
+      "nombre": 7,
+      "taux": 0.3684210526315789
+     },
+     "4": {
+      "nombre": 9,
+      "taux": 0.47368421052631576
+     },
+     "5": {
+      "nombre": 2,
+      "taux": 0.10526315789473684
+     }
+    }
+   }
+  },
+  "paris": {
+   "nombre_courses": 19,
+   "paris": {
+    "tierce": {
+     "resultats": {
+      "Ordre": {
+       "nombre": 0,
+       "taux": 0.0
+      },
+      "Désordre": {
+       "nombre": 0,
+       "taux": 0.0
+      },
+      "Perdu": {
+       "nombre": 19,
+       "taux": 1.0
+      }
+     },
+     "gagnes": 0,
+     "taux_gain": 0.0
+    },
+    "quarte": {
+     "resultats": {
+      "Ordre": {
+       "nombre": 0,
+       "taux": 0.0
+      },
+      "Désordre": {
+       "nombre": 1,
+       "taux": 0.05263157894736842
+      },
+      "Bonus 3": {
+       "nombre": 1,
+       "taux": 0.05263157894736842
+      },
+      "Perdu": {
+       "nombre": 17,
+       "taux": 0.8947368421052632
+      }
+     },
+     "gagnes": 2,
+     "taux_gain": 0.10526315789473684
+    },
+    "quinte": {
+     "resultats": {
+      "Ordre": {
+       "nombre": 0,
+       "taux": 0.0
+      },
+      "Désordre": {
+       "nombre": 0,
+       "taux": 0.0
+      },
+      "Bonus 4": {
+       "nombre": 1,
+       "taux": 0.05263157894736842
+      },
+      "Bonus 4 sur 5": {
+       "nombre": 2,
+       "taux": 0.10526315789473684
+      },
+      "Bonus 3": {
+       "nombre": 1,
+       "taux": 0.05263157894736842
+      },
+      "Perdu": {
+       "nombre": 15,
+       "taux": 0.7894736842105263
+      }
+     },
+     "gagnes": 4,
+     "taux_gain": 0.21052631578947367
+    }
+   }
+  },
+  "courses": [
+   {
+    "course_id": 825,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Perdu"
+    },
+    "top5": 2,
+    "top7": 3,
+    "top8": 3
+   },
+   {
+    "course_id": 832,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Perdu"
+    },
+    "top5": 2,
+    "top7": 3,
+    "top8": 4
+   },
+   {
+    "course_id": 839,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Perdu"
+    },
+    "top5": 3,
+    "top7": 3,
+    "top8": 3
+   },
+   {
+    "course_id": 850,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Perdu"
+    },
+    "top5": 3,
+    "top7": 3,
+    "top8": 3
+   },
+   {
+    "course_id": 852,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Perdu"
+    },
+    "top5": 3,
+    "top7": 3,
+    "top8": 3
+   },
+   {
+    "course_id": 853,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Perdu"
+    },
+    "top5": 2,
+    "top7": 3,
+    "top8": 3
+   },
+   {
+    "course_id": 854,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Perdu"
+    },
+    "top5": 2,
+    "top7": 4,
+    "top8": 4
+   },
+   {
+    "course_id": 857,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Perdu"
+    },
+    "top5": 3,
+    "top7": 4,
+    "top8": 4
+   },
+   {
+    "course_id": 860,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Perdu"
+    },
+    "top5": 2,
+    "top7": 3,
+    "top8": 4
+   },
+   {
+    "course_id": 861,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Perdu"
+    },
+    "top5": 1,
+    "top7": 1,
+    "top8": 1
+   },
+   {
+    "course_id": 862,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Perdu"
+    },
+    "top5": 3,
+    "top7": 4,
+    "top8": 4
+   },
+   {
+    "course_id": 870,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Bonus 4 sur 5"
+    },
+    "top5": 4,
+    "top7": 4,
+    "top8": 4
+   },
+   {
+    "course_id": 879,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Perdu"
+    },
+    "top5": 3,
+    "top7": 4,
+    "top8": 4
+   },
+   {
+    "course_id": 880,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Bonus 3",
+     "quinte": "Bonus 3"
+    },
+    "top5": 3,
+    "top7": 3,
+    "top8": 3
+   },
+   {
+    "course_id": 883,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Perdu"
+    },
+    "top5": 3,
+    "top7": 4,
+    "top8": 4
+   },
+   {
+    "course_id": 885,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Bonus 4 sur 5"
+    },
+    "top5": 4,
+    "top7": 5,
+    "top8": 5
+   },
+   {
+    "course_id": 886,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Perdu"
+    },
+    "top5": 3,
+    "top7": 4,
+    "top8": 4
+   },
+   {
+    "course_id": 891,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Perdu",
+     "quinte": "Perdu"
+    },
+    "top5": 3,
+    "top7": 3,
+    "top8": 3
+   },
+   {
+    "course_id": 892,
+    "paris": {
+     "tierce": "Perdu",
+     "quarte": "Désordre",
+     "quinte": "Bonus 4"
+    },
+    "top5": 4,
+    "top7": 5,
+    "top8": 5
+   }
+  ]
+ },
+ "configuration": {
+  "historique": {
+   "jours_entrainement": 365,
+   "courses_recentes": 6,
+   "decroissance_forme_jours": 60,
+   "jours_forme_jockey_entraineur": 60,
+   "poids_musique_recente": [
+    0.3,
+    0.24,
+    0.18,
+    0.13,
+    0.09,
+    0.06
+   ]
+  },
+  "catboost": {
+   "iterations": 360,
+   "depth": 6,
+   "learning_rate": 0.04,
+   "loss_function": "Logloss",
+   "eval_metric": "AUC",
+   "early_stopping_rounds": 50
+  },
+  "catboost_ranker": {
+   "iterations": 420,
+   "depth": 6,
+   "learning_rate": 0.04,
+   "loss_function": "YetiRank",
+   "eval_metric": "NDCG:top=5",
+   "early_stopping_rounds": 50
+  },
+  "entrainement": {
+   "graine_aleatoire": 42,
+   "nombre_dates_minimum": 5,
+   "part_validation": 0.3,
+   "seuil_classification": 0.5,
+   "validation_glissante": true,
+   "random_forest_secours": {
+    "n_estimators": 300,
+    "min_samples_leaf": 3,
+    "class_weight": "balanced",
+    "n_jobs": -1
+   }
+  },
+  "cibles": {
+   "rang_max_top5": 5,
+   "rang_victoire": 1
+  },
+  "selection": {
+   "nombre_quinte": 5,
+   "nombre_complements": 3,
+   "couverture_cote_minimale": 0.5,
+   "libelles_confiance": [
+    "Élevé",
+    "Moyen",
+    "Faible"
+   ]
+  },
+  "selection_features": {
+   "couverture_minimale": 0.05
+  },
+  "score_secondaire": {
+   "nombre_essais_optimisation": 2000,
+   "poids_minimum_catboost": 0.35,
+   "coefficients_defaut": {
+    "catboost": 1.0,
+    "forme": 0.8,
+    "jockey": 0.5,
+    "entraineur": 0.4,
+    "distance": 0.6,
+    "hippodrome": 0.3,
+    "terrain": 0.5,
+    "poids": 0.3,
+    "regularite": 0.5,
+    "marche": 0.6
+   }
+  },
+  "features_desactivees": [
+   "nom_cheval"
+  ]
+ },
+ "date_entrainement_utc": "2026-12-20T09:35:32.633686+00:00",
+ "modeles": {
+  "modele_top5": {
+   "fichier": "modele_top5.py",
+   "type": "classifieur",
+   "ecart_controle": 4.440892098500626e-16
+  },
+  "modele_victoire": {
+   "fichier": "modele_victoire.py",
+   "type": "classifieur",
+   "ecart_controle": 1.3322676295501878e-15
+  },
+  "modele_classement": {
+   "fichier": "modele_classement.py",
+   "type": "classement",
+   "ecart_controle": 5.551115123125783e-16
+  }
+ },
+ "sans_cote": {
+  "feature_columns": [
+   "nom_jockey",
+   "nom_entraineur",
+   "hippodrome",
+   "discipline",
+   "type_depart",
+   "etat_piste",
+   "sexe",
+   "corde",
+   "type_piste",
+   "categorie_course",
+   "oeilleres",
+   "deferre",
+   "avis_entraineur",
+   "distance",
+   "allocation",
+   "nombre_partants",
+   "numero",
+   "position_depart",
+   "age",
+   "poids",
+   "jours_depuis_derniere_course",
+   "nb_courses_recentes",
+   "classement_moyen_recent",
+   "meilleur_classement_recent",
+   "taux_top5_recent",
+   "taux_victoire_recent",
+   "taux_disqualification_recent",
+   "cote_moyenne_recente",
+   "distance_moyenne_recente",
+   "taux_top5_jockey_avant",
+   "taux_top5_entraineur_avant",
+   "temperature_c",
+   "humidite_pct",
+   "precipitation_6h_mm",
+   "precipitation_24h_mm",
+   "vent_kmh",
+   "valeur_handicap",
+   "handicap_distance",
+   "nombre_courses_carriere",
+   "gains_carriere",
+   "gains_annee",
+   "taux_victoire_carriere",
+   "taux_place_carriere",
+   "gain_moyen_carriere",
+   "forme_musique_moyenne",
+   "forme_musique_regularite",
+   "forme_musique_progression",
+   "forme_musique_top5",
+   "forme_musique_disqualification",
+   "performance_normalisee_recente",
+   "performance_normalisee_ponderee",
+   "classement_pondere_recent",
+   "allocation_moyenne_recente",
+   "ecart_distance_moyenne_recente",
+   "variation_poids",
+   "poids_relatif_course",
+   "position_depart_relative",
+   "niveau_moyen_adversaires",
+   "ecart_niveau_adversaires",
+   "rang_forme_course",
+   "ecart_forme_meilleur_cheval",
+   "forme_vs_moyenne_course",
+   "gains_vs_moyenne_course",
+   "age_vs_moyenne_course",
+   "taux_top5_cheval_hippodrome_avant",
+   "nb_cheval_hippodrome_avant",
+   "taux_top5_cheval_distance_avant",
+   "nb_cheval_distance_avant",
+   "taux_top5_cheval_type_piste_avant",
+   "nb_cheval_type_piste_avant",
+   "nb_cheval_etat_piste_avant",
+   "taux_top5_jockey_hippodrome_avant",
+   "nb_jockey_hippodrome_avant",
+   "taux_top5_couple_cheval_jockey_avant",
+   "nb_couple_cheval_jockey_avant",
+   "taux_top5_entraineur_hippodrome_avant",
+   "nb_entraineur_hippodrome_avant",
+   "nb_courses_fenetre",
+   "vitesse_relative_moyenne_recente",
+   "changement_equipement",
+   "changement_jockey",
+   "engagement",
+   "supplement",
+   "taux_donnees_disponibles",
+   "taux_top5_jockey_recent",
+   "nb_jockey_recent",
+   "taux_top5_entraineur_recent",
+   "nb_entraineur_recent",
+   "taux_top5_corde_hippodrome_avant",
+   "nb_corde_hippodrome_avant",
+   "deferre_4",
+   "premier_deferre_4",
+   "premieres_oeilleres",
+   "variation_valeur_handicap"
+  ],
+  "modeles": {
+   "modele_top5": {
+    "fichier": "sans_cote_modele_top5.py",
+    "type": "classifieur",
+    "ecart_controle": 1.6653345369377348e-16
+   },
+   "modele_victoire": {
+    "fichier": "sans_cote_modele_victoire.py",
+    "type": "classifieur",
+    "ecart_controle": 8.881784197001252e-16
+   },
+   "modele_classement": {
+    "fichier": "sans_cote_modele_classement.py",
+    "type": "classement",
+    "ecart_controle": 2.220446049250313e-16
+   }
+  }
+ }
+}

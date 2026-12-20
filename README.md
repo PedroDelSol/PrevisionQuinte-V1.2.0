@@ -80,6 +80,27 @@ Pour resynchroniser entièrement les sources réelles et recréer le modèle :
 Cette commande réinitialise uniquement la base locale
 `data/prevision_quinte.db` du projet, puis la réalimente avec PMU et ECMWF.
 
+## 2 bis. Appli mobile HUUHUU CHEVAL
+
+L'appli Android autonome (moteur de calcul embarqué dans le téléphone, sans
+serveur) est décrite dans [`appli-android/README.md`](appli-android/README.md).
+Son interface est dans `mobile/static` : écran d'accueil avec la mascotte,
+Top 5 / 7 / 8 avec fiche de chaque cheval, contrôle Tiercé / Quarté+ /
+Quinté+ des courses terminées.
+
+Après chaque réentraînement, exporter le modèle et la base pour l'appli :
+
+```powershell
+.\.venv\Scripts\python.exe -m mobile.preparer_android --embarquer
+```
+
+La même interface existe en version web, servie depuis le PC sur le Wi-Fi de
+la maison (pronostics calculés par le PC) :
+
+```powershell
+.\.venv\Scripts\python.exe lancer_mobile.py
+```
+
 ## 3. Organisation
 
 ```text

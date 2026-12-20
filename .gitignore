@@ -20,3 +20,6 @@ data/imports/
 models/*.joblib
 models/*.tmp
 models/metriques_modele.json
+
+# Appli mobile construite (python -m mobile.exporter / lancer_mobile.py)
+site/

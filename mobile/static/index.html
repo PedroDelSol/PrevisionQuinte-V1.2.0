@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a0b2e">
+  <meta name="description" content="Les pronos Quinté+ du cheval le plus déjanté de France.">
+  <title>HUUHUU CHEVAL</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icones/favicon.png">
+  <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="deco deco-rond" aria-hidden="true"></div>
+  <div class="deco deco-pointilles" aria-hidden="true"></div>
+
+  <div id="bandeau" class="bandeau" hidden></div>
+
+  <main id="ecran" class="ecran" tabindex="-1">
+    <p class="chargement">Le cheval arrive…</p>
+  </main>
+
+  <nav class="onglets" aria-label="Navigation principale">
+    <a href="#/accueil" data-onglet="accueil">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      Accueil
+    </a>
+    <a href="#/top" data-onglet="top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>
+      Top 5
+    </a>
+    <a href="#/paris" data-onglet="paris">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 15h3"/></svg>
+      Mes paris
+    </a>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+name: Appli Android
+
+# Fabrique l'APK HUUHUU CHEVAL (moteur Python embarqué) et le publie dans
+# la release « appli-android » du dépôt, prête à installer sur le téléphone.
+on:
+  push:
+    branches: [master, claude/project-thread-lauoj6]
+    paths:
+      - "mobile/**"
+      - "appli-android/**"
+      - "src/**"
+      - "config.py"
+      - "database.py"
+      - "schema.sql"
+      - "*.json"
+      - ".github/workflows/appli-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: appli-android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYODIDE_VERSION: "314.0.8"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: appli-android/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Pyodide (Python pour le téléphone)
+        id: cache-pyodide
+        uses: actions/cache@v4
+        with:
+          path: pyodide-dist
+          key: pyodide-${{ env.PYODIDE_VERSION }}
+
+      - name: Télécharger Pyodide
+        if: steps.cache-pyodide.outputs.cache-hit != 'true'
+        run: |
+          curl -sSfL -o pyodide.tar.bz2 \
+            "https://github.com/pyodide/pyodide/releases/download/${PYODIDE_VERSION}/pyodide-${PYODIDE_VERSION}.tar.bz2"
+          mkdir -p pyodide-dist
+          tar -xjf pyodide.tar.bz2 -C pyodide-dist
+          rm pyodide.tar.bz2
+
+      - name: Contenu de l'appli (interface, moteur, modèles, base)
+        run: python -m mobile.preparer_android --pyodide pyodide-dist/pyodide --sortie appli-android/www
+
+      - name: Projet Android
+        working-directory: appli-android
+        run: |
+          npm ci --no-audit --no-fund
+          npx cap add android
+          npm run icones
+          sed -i "s/versionCode 1$/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"1.0\"/versionName \"1.0.${GITHUB_RUN_NUMBER}\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
+          npx cap sync android
+
+      - name: Construire l'APK signé
+        working-directory: appli-android
+        run: |
+          export PATH="$PATH:$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)"
+          npx cap build android \
+            --androidreleasetype APK \
+            --signing-type apksigner \
+            --keystorepath "$PWD/signature/huuhuu-cheval.keystore" \
+            --keystorepass huuhuucheval \
+            --keystorealias huuhuu \
+            --keystorealiaspass huuhuucheval
+          # Gradle laisse aussi app-release-unsigned.apk : on prend la version signée
+          APK=android/app/build/outputs/apk/release/app-release-signed.apk
+          apksigner verify --verbose --print-certs "$APK"
+          cp "$APK" "$GITHUB_WORKSPACE/HUUHUU-CHEVAL.apk"
+          ls -la "$GITHUB_WORKSPACE/HUUHUU-CHEVAL.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HUUHUU-CHEVAL-apk
+          path: HUUHUU-CHEVAL.apk
+
+      - name: Publier dans la release « appli-android »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="APK construit depuis ${GITHUB_REF_NAME} (${GITHUB_SHA::7}), build ${GITHUB_RUN_NUMBER}. Ouvre cette page sur le téléphone, télécharge HUUHUU-CHEVAL.apk et installe-le."
+          if gh release view appli-android >/dev/null 2>&1; then
+            gh release edit appli-android --notes "$NOTES" --prerelease
+          else
+            gh release create appli-android --title "Appli Android HUUHUU CHEVAL" --notes "$NOTES" --prerelease --target "$GITHUB_SHA"
+          fi
+          gh release upload appli-android HUUHUU-CHEVAL.apk --clobber
