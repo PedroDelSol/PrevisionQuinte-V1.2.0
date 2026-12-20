@@ -88,7 +88,9 @@ jobs:
             --keystorepass huuhuucheval \
             --keystorealias huuhuu \
             --keystorealiaspass huuhuucheval
-          APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -1)
+          # Gradle laisse aussi app-release-unsigned.apk : on prend la version signée
+          APK=android/app/build/outputs/apk/release/app-release-signed.apk
+          apksigner verify --verbose --print-certs "$APK"
           cp "$APK" "$GITHUB_WORKSPACE/HUUHUU-CHEVAL.apk"
           ls -la "$GITHUB_WORKSPACE/HUUHUU-CHEVAL.apk"
 
