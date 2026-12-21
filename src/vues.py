@@ -7,7 +7,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 import pandas as pd
 import streamlit as st
 
@@ -49,7 +49,8 @@ def _preparer_figure(
     largeur: float = 7,
     hauteur: float = 4.8,
 ) -> tuple[Any, Any]:
-    fig, ax = plt.subplots(figsize=(largeur, hauteur))
+    fig = Figure(figsize=(largeur, hauteur))
+    ax = fig.subplots()
     fig.patch.set_alpha(0)
     ax.set_facecolor("none")
     ax.tick_params(colors=MUTED, labelsize=9)

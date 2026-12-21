@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import threading
+import time
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -88,8 +90,44 @@ def _parametres_score(version_modele: int) -> dict[str, dict[str, float]]:
     }
 
 
+# Une seule synchronisation PMU/ECMWF à la fois pour tout le serveur, et au
+# plus une fois par intervalle. Avant, chaque nouvelle session (nouvel onglet,
+# ou reconnexion du navigateur mobile après une rotation d'écran) relançait
+# l'initialisation et la synchronisation en parallèle des sessions existantes,
+# ce qui pouvait bloquer SQLite et faire planter l'application.
+# app.py est réexécuté à chaque interaction : le verrou et l'état doivent donc
+# vivre dans st.cache_resource, partagé par toutes les sessions du serveur.
+INTERVALLE_SYNCHRONISATION_SECONDES = 15 * 60
+
+
+@st.cache_resource(show_spinner=False)
+def _etat_serveur() -> dict[str, Any]:
+    """État partagé par toutes les sessions du processus Streamlit."""
+    return {
+        "verrou": threading.Lock(),
+        "initialise": False,
+        "derniere_synchro": 0.0,
+        "message": None,
+        "erreur": None,
+    }
+
+
+def _initialiser_une_fois() -> None:
+    etat = _etat_serveur()
+    if etat["initialise"]:
+        return
+    with etat["verrou"]:
+        if not etat["initialise"]:
+            initialiser_application()
+            etat["initialise"] = True
+
+
 def _synchronisation_automatique() -> None:
-    if st.session_state.get("synchronisation_automatique_effectuee"):
+    etat = _etat_serveur()
+    if time.monotonic() - etat["derniere_synchro"] < INTERVALLE_SYNCHRONISATION_SECONDES:
+        return
+    if not etat["verrou"].acquire(blocking=False):
+        # Une autre session synchronise déjà : on affiche les données actuelles.
         return
     synchronisation = APP_CONFIG["synchronisation"]
     try:
@@ -113,21 +151,23 @@ def _synchronisation_automatique() -> None:
                 ),
                 jours_futurs=int(synchronisation["jours_futurs"]),
             )
-        st.session_state["etat_synchronisation_automatique"] = (
+        etat["message"] = (
             f"PMU vérifié : {resultat_pmu['courses']} courses, "
             f"{resultat_pmu['participations']} partants et "
             f"{resultat_pmu['cotes_snapshots']} nouvelles cotes · "
             f"ECMWF : {resultat_meteo['courses']} mises à jour."
         )
+        etat["erreur"] = None
         st.cache_data.clear()
     except Exception as erreur:
-        st.session_state["erreur_synchronisation_automatique"] = str(erreur)
+        etat["erreur"] = str(erreur)
     finally:
-        st.session_state["synchronisation_automatique_effectuee"] = True
+        etat["derniere_synchro"] = time.monotonic()
+        etat["verrou"].release()
 
 
 try:
-    initialiser_application()
+    _initialiser_une_fois()
 except Exception as erreur:
     afficher_entete()
     st.error(f"Impossible d'initialiser les données : {erreur}")
@@ -136,15 +176,15 @@ except Exception as erreur:
 afficher_entete()
 _synchronisation_automatique()
 
-if etat := st.session_state.get("etat_synchronisation_automatique"):
-    afficher_statut(message_statut=etat)
-elif erreur := st.session_state.get("erreur_synchronisation_automatique"):
+if erreur := _etat_serveur()["erreur"]:
     afficher_statut(
         erreur_statut=(
             "La synchronisation automatique n'a pas abouti. "
             f"Relancez-la depuis Données. Détail : {erreur}"
         )
     )
+elif message := _etat_serveur()["message"]:
+    afficher_statut(message_statut=message)
 
 version_base = _version_fichier(DB_PATH)
 version_modele = _version_fichier(MODEL_PATH)

@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import joblib
-import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 import pandas as pd
 import streamlit as st
 
@@ -89,7 +89,8 @@ def _graphique_contributions(contributions: pd.DataFrame) -> None:
         VERT if valeur > 0 else ROUGE
         for valeur in top["contribution_logit"]
     ]
-    fig, ax = plt.subplots(figsize=(8, 6))
+    fig = Figure(figsize=(8, 6))
+    ax = fig.subplots()
     fig.patch.set_alpha(0)
     ax.set_facecolor("none")
     barres = ax.barh(

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from config import BASE_DIR, DB_PATH, creer_dossiers
@@ -48,12 +50,29 @@ COLONNES_MIGRATION = {
 }
 
 
-def connexion(db_path: Path | str = DB_PATH) -> sqlite3.Connection:
-    """Ouvre une connexion SQLite avec clés étrangères activées."""
-    conn = sqlite3.connect(Path(db_path))
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    return conn
+# Délai d'attente quand une autre session Streamlit écrit dans la base.
+DELAI_VERROU_SECONDES = 30
+
+
+@contextmanager
+def connexion(db_path: Path | str = DB_PATH) -> Iterator[sqlite3.Connection]:
+    """Ouvre une connexion SQLite, valide la transaction puis la ferme.
+
+    Le mode WAL permet de lire pendant qu'une autre session écrit (par
+    exemple une synchronisation PMU lancée par un second onglet ou par la
+    reconnexion d'un mobile après une rotation d'écran). Sans lui, la lecture
+    pouvait échouer avec « database is locked ».
+    """
+    conn = sqlite3.connect(Path(db_path), timeout=DELAI_VERROU_SECONDES)
+    try:
+        conn.row_factory = sqlite3.Row
+        conn.execute(f"PRAGMA busy_timeout = {DELAI_VERROU_SECONDES * 1000}")
+        conn.execute("PRAGMA journal_mode = WAL")
+        conn.execute("PRAGMA foreign_keys = ON")
+        with conn:
+            yield conn
+    finally:
+        conn.close()
 
 
 def initialiser_base(db_path: Path | str = DB_PATH) -> None:
